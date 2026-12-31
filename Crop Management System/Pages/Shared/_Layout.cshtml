@@ -1,0 +1,322 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] Crop Management System</title>
+
+    @* j qury *@
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/js/all.min.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+
+    @*style*@
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrapDark.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    @*icofont*@
+    <link rel="stylesheet" href="~/lib/icofont/icofont.min.css" />
+
+    @*alertify*@
+    <script src="~/lib/alertifyjs/alertify.min.js"></script>
+    <link href="~/lib/alertifyjs/css/alertify.min.css" rel="stylesheet" />
+    <link href="~/lib/alertifyjs/css/themes/default.min.css" rel="stylesheet" />
+
+    @* page loaders *@
+    <script src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/nprogress@0.2.0/nprogress.css" />
+
+    <!-- jQuery (Load before Select2) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Include Select2 CSS and JS (Ensure jQuery is loaded) -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+</head>
+<body class="sb-nav-fixed ">
+
+    @*navigation*@
+    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+        <h3><a class="navbar-brand" asp-page="/Index">CMS</a></h3>
+        <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
+        <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0"></form>
+
+        <ul class="navbar-nav ml-auto ml-md-0">
+
+            <!-- Notifications Bell -->
+            <li class="nav-item dropdown mr-3">
+                <a class="nav-link position-relative" href="#" id="notifDropdown"
+                   role="button" data-toggle="dropdown" aria-haspopup="true"
+                   aria-expanded="false" onclick="markAsRead()">
+                    <i class="fas fa-bell"></i>
+                    <span id="notifBadge" class="badge badge-danger d-none"
+                          style="position:absolute; top:0; right:0; font-size:10px;"></span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-right"
+                     aria-labelledby="notifDropdown"
+                     style="width:320px; max-height:400px; overflow-y:auto;">
+                    <div class="dropdown-header font-weight-bold">
+                        <i class="fas fa-bell mr-1"></i> Notifications
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div id="notifItems">
+                        <div class="dropdown-item text-muted text-center">No notifications</div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item text-center text-primary"
+                       href="/Views/Transactions/RetractRequests">
+                        View All Retract Requests
+                    </a>
+                </div>
+            </li>
+
+            <!-- User Dropdown -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button"
+                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-user fa-fw"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                    <a class="dropdown-item" asp-area="" asp-page="/Views/Account/Profile">Profile</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="#" onclick="logOut()">Logout</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading">Core</div>
+                        <a class="nav-link" asp-area="" asp-page="/Index">
+                            <div class="sb-nav-link-icon"><i class="icofont-dashboard-web"></i></div>
+                            Dashboard
+                        </a>
+
+                        <div>
+                            <div class="sb-sidenav-menu-heading">System Data</div>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Crops/Index">
+                                <div class="sb-nav-link-icon"><i class="icofont-crop-plant"></i></div>
+                                Crops
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Devices/Index">
+                                <div class="sb-nav-link-icon"><i class="icofont-phone"></i></div>
+                                Devices
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Transactions/Index">
+                                <div class="sb-nav-link-icon"><i class="icofont-money"></i></div>
+                                PRCN
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Transactions/RetractRequests">
+                                <div class="sb-nav-link-icon"><i class="icofont-undo"></i></div>
+                                Retract Requests
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Transactions/PrePareBCLIndex">
+                                <div class="sb-nav-link-icon"><i class="icofont-money"></i></div>
+                                Prepare BCL
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Transactions/BCLIndex">
+                                <div class="sb-nav-link-icon"><i class="icofont-money"></i></div>
+                                BCL
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Transactions/BULKBCLIndex">
+                                <div class="sb-nav-link-icon"><i class="icofont-money"></i></div>
+                                Pending Bulk BCL
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Transactions/POSTEDBULKBCLIndex">
+                                <div class="sb-nav-link-icon"><i class="icofont-money"></i></div>
+                                Posted Bulk BCL
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Sales/Home">
+                                <div class="sb-nav-link-icon"><i class="icofont-money"></i></div>
+                                GIN
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/AppData/Index">
+                                <div class="sb-nav-link-icon"><i class="icofont-smart-phone"></i></div>
+                                App Data
+                            </a>
+                        </div>
+
+                        <div>
+                            <div class="sb-sidenav-menu-heading">Transportation</div>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Transportation/LoadingOrder">
+                                <div class="sb-nav-link-icon"><i class="icofont-box"></i></div>
+                                Loading Orders
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Transportation/Idt">
+                                <div class="sb-nav-link-icon"><i class="icofont-inbox"></i></div>
+                                IDT
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Transportation/Grn">
+                                <div class="sb-nav-link-icon"><i class="icofont-list"></i></div>
+                                GRN
+                            </a>
+                        </div>
+
+                        <div>
+                            <div class="sb-sidenav-menu-heading">User Data</div>
+                            <a id="admins" class="nav-link" asp-area="" asp-page="/Views/Admins/Index">
+                                <div class="sb-nav-link-icon"><i class="icofont-users-alt-3"></i></div>
+                                Admins
+                            </a>
+                            <a id="users" class="nav-link" asp-area="" asp-page="/Views/Staff/Index">
+                                <div class="sb-nav-link-icon"><i class="icofont-users-alt-3"></i></div>
+                                Users
+                            </a>
+                            <a class="nav-link" asp-area="" asp-page="/Views/Farmers/Index">
+                                <div class="sb-nav-link-icon"><i class="icofont-farmer"></i></div>
+                                Farmers
+                            </a>
+                        </div>
+
+                        <div>
+                            <div class="sb-sidenav-menu-heading">Permissions</div>
+                            <a id="rolepermissions" class="nav-link" asp-area="" asp-page="/Views/Roles/Index">
+                                <div class="sb-nav-link-icon"><i class="icofont-users-alt-3"></i></div>
+                                Roles & Permissions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="sb-sidenav-footer">
+                    <div class="small">Signed in as:</div>
+                    <p id="UserName" class="small font-weight-bold"></p>
+                </div>
+            </nav>
+        </div>
+
+        <div id="layoutSidenav_content">
+            <main>
+                <div id="cfluid" class="container-fluid">
+                    <div>
+                        <div id="loading">
+                            <div class="d-flex justify-content-center align-items-center flex-column vh-100">
+                                <div class="mb-auto"></div>
+                                <div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div>
+                                <div class="mt-auto"></div>
+                            </div>
+                        </div>
+                        <div id="mainBody" class="d-none">
+                            @RenderBody()
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="py-4 bg-dark mt-auto">
+                <div class="container-fluid">
+                    <div class="d-flex align-items-center justify-content-between small">
+                        <div class="text-muted">Copyright &copy; Netone 2021</div>
+                        <div>
+                            <a href="#">Privacy Policy</a>
+                            &middot;
+                            <a href="#">Terms &amp; Conditions</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @* Data Table *@
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+    <link href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <script src="https://cdn.datatables.net/1.12.1/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js" crossorigin="anonymous"></script>
+
+    <link type="text/javascript" href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.1/chart.min.js" rel="stylesheet" />
+    <link type="text/javascript" href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.1/chart.js" rel="stylesheet" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/js/standalone/selectize.min.js" integrity="sha256-+C0A5Ilqmu4QcSPxrlGpaZxJ04VjsRjKu+G82kl5UJk=" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.bootstrap3.min.css" integrity="sha256-ze/OEYGcFbPRmvCnrSeKbRTtjG4vGLHXgOqsyLFTRjg=" crossorigin="anonymous" />
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+<script>
+    function logOut() {
+        var confirmText = "Are you sure you want to log out?";
+        if (confirm(confirmText)) {
+            deleteAllCookies();
+            location.href = "/Login";
+        }
+    }
+
+    async function loadNotifications() {
+        var userId = getCookie("userId");
+        if (!userId || userId === "null" || userId === "") return;
+
+        await makeGetRequest(baseUrl + `getUnreadNotificationsCount?userId=${userId}`)
+            .then(response => {
+                if (response != null && response.results > 0) {
+                    $('#notifBadge').removeClass('d-none').html(response.results);
+                } else {
+                    $('#notifBadge').addClass('d-none');
+                }
+            });
+
+        await makeGetRequest(baseUrl + `getNotifications?userId=${userId}`)
+            .then(response => {
+                if (response != null && response.results != null && response.results.length > 0) {
+                    $('#notifItems').empty();
+                    response.results.forEach(n => {
+                        $('#notifItems').append(`
+                            <a class="dropdown-item ${n.isRead ? 'text-muted' : 'font-weight-bold'}"
+                               href="/Views/Transactions/RetractRequests"
+                               style="white-space: normal;">
+                                <div>
+                                    <i class="fas fa-circle text-warning mr-1" style="font-size:8px;"></i>
+                                    ${n.message}
+                                </div>
+                                <small class="text-muted">${n.createdAt}</small>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                        `);
+                    });
+                } else {
+                    $('#notifItems').html('<div class="dropdown-item text-muted text-center">No notifications</div>');
+                }
+            });
+    }
+
+    async function markAsRead() {
+        var userId = getCookie("userId");
+        if (!userId || userId === "null" || userId === "") return;
+        await makePostRequest(parseInt(userId), baseUrl + "markNotificationsAsRead");
+        $('#notifBadge').addClass('d-none');
+    }
+
+    $(document).ready(async function () {
+        var userName = getCookie("userName");
+        var userRole = getCookie("userRole");
+        var userId = getCookie("userId");
+
+        if (userName != "") {
+            $('#UserName').html(userName + ` - (${userRole})`);
+        } else {
+            location.href = "/Login?error=true";
+        }
+
+        if (userId && userId !== "null" && userId !== "") {
+            await loadNotifications();
+            setInterval(loadNotifications, 30000);
+        }
+    });
+</script>

@@ -1,0 +1,382 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Generate Report</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+    <style>
+        @font-face {
+            font-family: 'Bookman Old Style';
+            src: url('../../font/BOOKOS.TTF') format('truetype');
+        }
+
+        body, th, tr, td {
+            font-family: 'Bookman Old Style', 'Times New Roman', Times, serif, sans-serif;
+            font-size: 11px;
+        }
+
+        table {
+            padding: 5px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            vertical-align: text-top;
+            border: 1px solid #ccc;
+            padding: 6px 4px;
+        }
+
+        td {
+            height: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="pdf-content">
+        <div style="display: flex; border: 1px solid black; padding: 10px; margin: 10px;">
+            <img id="logo" style="width:280px; "alt="logo" />
+            <div style="display: block;width: 530px;">
+                <div style="font-weight: bold;text-align: center;display: block;margin: 10px;">
+                    FOOD RESERVE AGENCY MARKETING DEPARTMENT
+                </div>
+                <div style="display: block; text-align: center">
+                    <div style="display: inline-block;margin-right: 10px;">
+                        <div style="display: block; text-align: center;">STATEMENT OF ACCOUNT FOR</div>
+                        <div id="accountFor" style="display: block; text-align: center;">A/C Code A</div>
+                    </div>
+                    <div style="display: inline-block;text-align: left;">
+                        <div style="display: block; font-weight: bold;">SALES -</div>
+                        <div id="customerNumber" style="display: block; font-weight: bold;">MZD0187</div>
+                    </div>
+                </div>
+            </div>
+            <div style="display: block;">
+                <div id="deport" style="font-weight: bold; margin: 10px;"></div>
+                <div style="margin: 28px 10px 10px">
+                    Printed On <span id="printedOn" style="font-weight: bold;"></span>
+                </div>
+            </div>
+        </div>
+        <div style="display: block;border: 1px solid black;border-bottom: none;margin: 10px 10px 0; overflow-x: auto;">
+            <table id="data-table" style="font-size: 13px !important; width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color: #e0e0e0;">
+                        <th>SLNO</th>
+                        <th>DATE</th>
+                        <th style="text-align: left;">DELIVERY ORDER&nbsp;NO</th>
+                        <th>GIN Number</th>
+                        <th>Transporter</th>
+                        <th style="text-align: left;">Track Number</th>
+                        <th style="text-align: left;">QTY&nbsp;in Bags</th>
+                        <th style="text-align: left;">QTY&nbsp;in TON</th>
+                        <th style="text-align: left;">Price</th>
+                        <th>Representative</th>
+                        <th>Identity</th>
+                        <th style="text-align: left;">QTY&nbsp;in TONs</th>
+                        <th style="text-align: left;">Bal&nbsp;in Bags</th>
+                        <th style="text-align: left;">Bal&nbsp;in TON</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div style="border: 1px solid black;display: block;margin: 0 10px 10px;padding: 10px;">
+            <div style="display: flex;width: 100%;align-items: baseline;">
+                <div style="display: flex;width: 33%;margin: 10px;">
+                    <span style="font-weight: bold; margin-right: 5px;">
+                        Prepared By
+                    </span>
+                    <span id="preparedBy" style="flex: 1;border-bottom: 1px solid black; text-align: center;"></span>
+                </div>
+                <div style="display: flex;width: 33%;margin: 10px;">
+                    <span style="font-weight: bold; margin-right: 5px;">
+                        Sales
+                    </span>
+                    <span style="flex: 1;border-bottom: 1px solid black;"></span>
+                </div>
+                <div style="display: flex;width: 33%;margin: 10px;">
+                    <span style="font-weight: bold; margin-right:5px;">
+                        Confirmed By
+                    </span>
+                    <span style="flex: 1;border-bottom: 1px solid black;"></span>
+                </div>
+            </div>
+            <div style="display: flex;width: 100%;align-items: baseline; margin-top: 20px;">
+                <div style="display: flex;width: 33%;margin: 10px;">
+                    <span style="font-weight: bold; margin-right: 5px;">
+                        Signature
+                    </span>
+                    <span style="flex: 1;border-bottom: 1px solid black;"></span>
+                </div>
+                <div style="display: flex;width: 33%;margin: 10px;">
+                    <span style="font-weight: bold; margin-right: 5px;">
+                        Signature
+                    </span>
+                    <span style="flex: 1;border-bottom: 1px solid black;"></span>
+                </div>
+                <div style="display: flex;width: 33%;margin: 10px;">
+                    <span style="font-weight: bold; margin-right:5px;">
+                        Signature
+                    </span>
+                    <span style="flex: 1;border-bottom: 1px solid black;"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const logo = document.getElementById('logo');
+            const logoBase64 = localStorage.getItem('report-logo');
+
+            console.log("logo:", logoBase64);
+
+            if (logoBase64 && logo) {
+                logo.src = logoBase64;
+
+                logo.onload = () => {
+                    console.log("Logo loaded successfully");
+                };
+
+                logo.onerror = (e) => {
+                    console.log("Logo failed", e);
+                };
+            }
+        });
+
+        const data = window.localStorage.getItem('report-data');
+        if (data) {
+            console.log(data);
+            const parsedData = JSON.parse(data);
+            console.log(parsedData);
+            populateTable(parsedData);
+        }
+
+        function populateTable(data) {
+            const tableBody = document.querySelector('#data-table tbody');
+
+            // Clear existing table rows
+            tableBody.innerHTML = '';
+
+            // Populate table with data
+            // Create a shallow copy to avoid mutating original order, then reverse for display (newest first as per original logic)
+            const reversedData = [...data].reverse();
+
+            if (reversedData.length > 0) {
+                const rowData = reversedData[0];
+                document.getElementById('customerNumber').innerHTML = rowData.customerID || '';
+                document.getElementById('preparedBy').innerHTML = rowData.doPreparedBy || '';
+                document.getElementById('deport').innerHTML = rowData.depot || '';
+
+                // First special row (header-like summary row) using lAdditionalNumber01 for QTY in Bags
+                const specialRow = document.createElement('tr');
+                // For the special row, QTY in Bags should be lAdditionalNumber01 (which represents bags)
+                // and Bal in Bags also based on that value times 20? Actually original had totalQuantity * 20 for Bal in Bags.
+                // But according to requirement: QTY in Bags should be lAdditionalNumber01.
+                // However the first row is a summary row from first data item. Let's use its lAdditionalNumber01 as bags.
+                const firstItem = reversedData[0];
+                const bagsValue = firstItem.lAdditionalNumber01 ? firstItem.lAdditionalNumber01 : 0;
+                const tonsValue = firstItem.totalQuantity ? firstItem.totalQuantity : 0;
+                specialRow.innerHTML = `
+                        <td>1</td>
+                        <td></td>
+                        <td>${firstItem.sLinkedTranNo || ''}</td>
+                        <td></td>
+                        <td>***Delivery By</td>
+                        <td></td>
+                        <td><b>${formatNumber(bagsValue)}</b></td>
+                        <td><b>${formatNumber(tonsValue)}</b></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td><b>${formatNumber(tonsValue)}</b></td>
+                        <td><b>${formatNumber(bagsValue)}</b></td>
+                        <td><b>${formatNumber(tonsValue)}</b></td>
+                    `;
+                tableBody.appendChild(specialRow);
+            }
+
+            // Loop through all data rows (excluding any special handling, but display each delivery)
+            reversedData.forEach((rowData, idx) => {
+                const row = document.createElement('tr');
+                const formattedRowDate = dateFormatter(rowData.entryDate);
+                const truckNo = rowData.sVehicleNumber ? rowData.sVehicleNumber : "N/A";
+                // CRITICAL: QTY in Bags column (7th column) must be lAdditionalNumber01 (bags count)
+                // QTY in TON column (8th column) must be quantity (tons)
+                // Bal in Bags (13th column) = dQtyBO * 20 ? Actually original had dQtyBO * 20 but that's bags balance? Better keep consistent.
+                // According to requirement: focus on QTY in Bags = lAdditionalNumber01.
+                // Also ensure Price column uses unitPrice/20 as before.
+                const qtyInBags = rowData.lAdditionalNumber01 ? rowData.lAdditionalNumber01 : 0;
+                const qtyInTons = rowData.quantity ? rowData.quantity : 0;
+                const pricePerTon = rowData.unitPrice ? rowData.unitPrice : 0;
+                const pricePerBag = pricePerTon / 20;
+                const balInBags = rowData.dQtyBO ? (rowData.dQtyBO * 20) : 0;
+                const balInTons = rowData.dQtyBO ? rowData.dQtyBO : 0;
+
+                row.innerHTML = `
+                        <td style="text-align:center;">${idx + 2}</td>
+                        <td style="text-align:center;">${formattedRowDate}</td>
+                        <td style='max-width: 120px;word-wrap: break-word;'>${rowData.sLinkedTranNo || ''}</td>
+                        <td style='max-width: 120px;word-wrap: break-word;'>${rowData.sTranNo || ''}</td>
+                        <td style='max-width: 120px;word-wrap: break-word;'>${rowData.sTransporter || ''}</td>
+                        <td style='max-width: 120px;word-wrap: break-word;'>${truckNo}</td>
+                        <td style="text-align:right;">${formatNumber(qtyInBags)}</td>
+                        <td style="text-align:right;">${formatNumber(qtyInTons)}</td>
+                        <td style="text-align:right;">${formatCurrency(pricePerBag)}</td>
+                        <td>${capitalizeName(rowData.sBillContact || '')}</td>
+                        <td>${rowData.sidNo || ''}</td>
+                        <td style="text-align:right;">${formatNumber(qtyInTons)}</td>
+                        <td style="text-align:right;">${formatNumber(balInBags)}</td>
+                        <td style="text-align:right;">${formatNumber(balInTons)}</td>
+                    `;
+                tableBody.appendChild(row);
+            });
+
+            // Totals row - MUST use lAdditionalNumber01 sum for QTY in Bags total, not quantity*20
+            if (reversedData.length > 0) {
+                const totalRow = document.createElement('tr');
+                // Sum lAdditionalNumber01 for total bags (QTY in Bags column)
+                let totalBagsFromLAdditional = reversedData.reduce((sum, item) => {
+                    const bagVal = item.lAdditionalNumber01 ? parseFloat(item.lAdditionalNumber01) : 0;
+                    return sum + bagVal;
+                }, 0);
+                // Sum quantity (tons) for QTY in TON column
+                let totalQuantityTons = reversedData.reduce((sum, item) => {
+                    const qtyVal = item.quantity ? parseFloat(item.quantity) : 0;
+                    return sum + qtyVal;
+                }, 0);
+                // Sum for Bal in Bags (dQtyBO * 20) and Bal in TON (dQtyBO)
+                let totalBalBags = reversedData.reduce((sum, item) => {
+                    const bal = item.dQtyBO ? parseFloat(item.dQtyBO) * 20 : 0;
+                    return sum + bal;
+                }, 0);
+                let totalBalTons = reversedData.reduce((sum, item) => {
+                    const bal = item.dQtyBO ? parseFloat(item.dQtyBO) : 0;
+                    return sum + bal;
+                }, 0);
+
+                totalRow.innerHTML = `
+                        <td colspan="6" style="text-align:right; font-weight:bold;">Totals:</td>
+                        <td style="text-align:right; font-weight:bold;">${formatNumber(totalBagsFromLAdditional)}</td>
+                        <td style="text-align:right; font-weight:bold;">${formatNumber(totalQuantityTons)}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td style="text-align:right; font-weight:bold;">${formatNumber(totalQuantityTons)}</td>
+                        <td style="text-align:right; font-weight:bold;">${formatNumber(totalBalBags)}</td>
+                        <td style="text-align:right; font-weight:bold;">${formatNumber(totalBalTons)}</td>
+                    `;
+                tableBody.appendChild(totalRow);
+            }
+
+            // Get the current date and time
+            const currentDate = new Date();
+
+            // Format the date as "dd/MM/yyyy hh:mm"
+            const formattedDate = `${padZero(currentDate.getDate())}/${padZero(currentDate.getMonth() + 1)}/${currentDate.getFullYear()} ${padZero(currentDate.getHours())}:${padZero(currentDate.getMinutes())}`;
+
+            // Set the innerHTML of the element with id "printedOn" to the formatted date
+            document.getElementById('printedOn').innerHTML = formattedDate;
+        }
+
+        function dateFormatter(_date) {
+            if (!_date) return '';
+            // Array of month names
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+            // Get the day, month, and year from the date object
+            const date = new Date(_date);
+            // Check if date is valid
+            if (isNaN(date.getTime())) return '';
+            const day = padZero(date.getDate());
+            const month = monthNames[date.getMonth()];
+            const year = date.getFullYear();
+
+            // Concatenate the components into the desired format
+            const formattedDate = `${day}.${month}.${year}`;
+
+            return formattedDate;
+        }
+
+        function padZero(number) {
+            return number < 10 ? '0' + number : number;
+        }
+
+        function formatNumber(value) {
+            if (value === null || value === undefined) return '0.00';
+            const num = parseFloat(value);
+            if (!isNaN(num)) {
+                const roundedValue = Math.round(num * 100) / 100;
+                return roundedValue.toFixed(2);
+            } else {
+                return '0.00';
+            }
+        }
+
+        function formatCurrency(amount, currencyCode = 'ZMW') {
+            if (amount === null || amount === undefined) amount = 0;
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: currencyCode,
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            // Format and remove currency symbol to show only number? But keeping as per old style.
+            // Actually original function returned number with spaces, but we keep similar.
+            let formatted = formatter.format(amount);
+            // Remove currency symbol and trim (optional, but original had custom)
+            // However to match original behaviour which removed commas and added space, we simplify:
+            // Original removed commas and added space, but kept ZMW? The original formatCurrency returned number without currency code.
+            // Looking back: original formatCurrency returned something like "123.45 " with trailing space.
+            // Let's keep numeric part only with two decimals and trailing space for consistency.
+            const numericPart = amount.toFixed(2);
+            return numericPart + ' ';
+        }
+
+        function noBreak(inputString) {
+            if (!inputString) return '';
+            // Replace spaces with non-breaking spaces
+            return inputString.replace(/ /g, '&nbsp;');
+        }
+
+        function capitalizeName(name) {
+            if (!name) return '';
+            const words = name.split(' ');
+            const capitalizedWords = words.map(word => {
+                if (word.length > 0) {
+                    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+                } else {
+                    return '';
+                }
+            });
+            return capitalizedWords.join(' ');
+        }
+
+        // Add style to ensure table cells align properly
+        const style = document.createElement('style');
+        style.textContent = `
+                #data-table td, #data-table th {
+                    border: 1px solid #999;
+                    padding: 5px;
+                }
+                #data-table th {
+                    background-color: #e9e9e9;
+                    font-size: 12px;
+                }
+                #data-table td {
+                    font-size: 11px;
+                }
+            `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

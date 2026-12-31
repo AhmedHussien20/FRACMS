@@ -1,0 +1,41 @@
+﻿@page
+@model Crop_Management_System.Pages.Transactions.BCLTransactionsModel
+
+<table class="table table-bordered text-right">
+    <thead class="text-center">
+        <tr>
+            <th>Sl No</th>
+            <th>Farmer NRC</th>
+            <th>Farmer Name</th>
+            <th>Amount</th>
+            <th>PRCN Number</th>
+            <th>Account</th>
+            <th>Institution</th>
+            <th>Is Valid</th>
+        </tr>
+    </thead>
+   <tbody>
+    @foreach (var item in Model.Transactions)
+    {
+        <tr>
+            <td>@item.Slno</td>
+            <td>@item.FarmerNrc</td>
+            <td>@item.FarmerName</td>
+            <td>@item.Amount</td>
+            <td>@item.PrcnNumber</td>
+            <td>@item.AccountNumber</td>
+            <td>@item.InstitutionId</td>
+            <td>
+                @if (item.IsValid == 1)
+                {
+                    <span class="badge badge-success">✔ Valid</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">✘ Invalid</span>
+                }
+            </td>
+        </tr>
+    }
+</tbody>
+</table>

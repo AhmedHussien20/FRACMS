@@ -1,0 +1,771 @@
+﻿@page
+@model Crop_Management_System.Pages.Devices.IndexModel
+@{
+}
+
+<style>
+    #dataTable {
+        transition: opacity 0.2s ease;
+    }
+    #dataTable.loading {
+        opacity: 0.3;
+    }
+    
+    
+   
+    body {
+        overflow-anchor: none;
+    }
+</style>
+
+<div>
+    <h4 class="mt-4">Devices</h4>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active"><a href='@Url.Action("Index","Home")' class="ml-1 mr-1">Dashboard</a> / Devices</li>
+    </ol>
+
+    <!-- colored cards stats -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white mb-4">
+                <div class="card-body">
+                    <h4>Devices</h4>
+                    <span class="font-weight-bold" id="deviceCount">00<br>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white mb-4">
+                <div class="card-body">
+                    <h4>Online Devices</h4>
+                    <span class="font-weight-bold" id="onlineDevices">00<br>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-danger text-white mb-4">
+                <div class="card-body">
+                    <h4>Deactivated Devices</h4>
+                    <span class="font-weight-bold" id="deactiveDevices">00<br>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-white mb-4">
+                <div class="card-body">
+                    <h4>Devices On Hold</h4>
+                    <span id="devicesOnHold"><b>00</b><br>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <div class="row">
+            <div class="col-md-6">
+                <a asp-area="" asp-page="/Views/Devices/DeviceRegistration" class="btn btn-primary w-100 font-weight-bold">Add Device</a>
+            </div>
+            <div class="col-md-6">
+                <a onclick="getProvinceData2()" class="btn btn-outline-info w-100" data-toggle="collapse" href="#globalSearch" role="button" aria-expanded="false"
+                   aria-controls="locationFilter">
+                    Location Filter
+                    <i class="icofont-dotted-down"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <div id="globalSearch" class="collapse border border-info rounded p-3">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                    <select class="form-control " name="provinceId2" id="provinceId2" onchange="provinceChangeListener2()" required>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="font-weight-bold">
+                        <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        District
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="districtId2" id="districtId2" onchange="districtChangeListener2()" required>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="font-weight-bold">
+                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Satellite
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="SateliteId2" id="sateliteId2" onchange="sateliteChangeListener2()" required>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- database table -->
+    <div class="mt-4 card mb-4">
+        <div class="card-header">
+            <i class="fas fa-table mr-1"></i>
+            Current Devices
+            <span id="tableSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Device ID</th>
+                            <th>Prefix</th>
+                            <th>Device Name</th>
+                            <th>SerialNumber</th>
+                            <th>Location Data</th>
+                            <th>Created By</th>
+                            <th>Created On</th>
+                            <th>Modified By</th>
+                            <th>Modified On</th>
+                            <th>Buyer</th>
+                            <th>Inspector</th>
+                            <th>Status</th>
+                            <th>SyncPeriod</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData" class=""></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <form id="formData" target="dFrame" onsubmit="editForm()" enctype="multipart/form-data">
+                <input type="hidden" name="Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Device Modal</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div>
+                            <h5>Location Information</h5>
+                            <hr />
+                            <div class=" ">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                                        <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListenerForModal()" required>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="font-weight-bold">
+                                            <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                            District
+                                            <i class="icofont-dotted-down"></i>
+                                        </label>
+                                        <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListenerForModal()" required>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="font-weight-bold">
+                                            <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                            Satellite
+                                            <i class="icofont-dotted-down"></i>
+                                        </label>
+                                        <select class="form-control" name="SateliteId" id="sateliteId" onchange="sateliteChangeListenerForModal()" required>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h5 class="mt-4">Device Information</h5>
+                            <hr />
+                            <div class="">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="font-weight-bold">Device ID</label>
+                                        <input type="text" class="form-control" name="DeviceId" id="deviceID" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="font-weight-bold">Device Serial Number</label>
+                                        <input type="text" class="form-control" name="SerialNumber" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="font-weight-bold">Device Name</label>
+                                        <input type="text" class="form-control" name="Title" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="font-weight-bold">Device Status <i class="icofont-dotted-down"></i></label>
+                                        <select class="form-control" name="DeviceStatusId" id="deviceStatusId">
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="font-weight-bold">Buyer <i class="icofont-dotted-down"></i></label>
+                                        <select class="form-control" name="DeviceBearerId" id="deviceBearerId">
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="font-weight-bold">Inspector <i class="icofont-dotted-down"></i></label>
+                                        <select class="form-control" name="DeviceSupervisorId" id="DeviceSupervisorId">
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="font-weight-bold">Location</label>
+                                        <input type="text" class="form-control" name="Location" id="Location" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="font-weight-bold">Sync Period <i class="icofont-dotted-down"></i></label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" name="SyncPeriod" id="SyncPeriod" required>
+                                            <span class="input-group-text" disabled>Minutes</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button id="btnEdit" type="submit" class="btn btn-primary">
+                        <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                        Save changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-center align-items-end mt-3 mb-3">
+    <button id="btnPrev" class="btn btn-outline-secondary mr-2" onclick="previousPage()">
+        Previous
+    </button>
+    <span id="pageNumberText" class="font-weight-bold mx-3">Page 1</span>
+    <button id="btnNext" class="btn btn-primary" onclick="nextPage()">
+        Next
+    </button>
+</div>
+
+<script>
+    var deviceIdValue = ["", "", "", ""];
+    var url;
+    var username = "";
+    var currentPage = 1;
+    var pageSize = 10;
+    var currentSatellite = "";
+    var currentSearch = "";
+    var searchTimeout = null;
+    var totalRecords = 0;
+
+   $(document).ready(async function () {
+    username = getCookie("userName");
+    await getData("");
+    await getStats();
+    await getProvinceData2(); 
+    displayMainBody();
+    
+    setTimeout(function() {
+        var searchInput = $('#dataTable_filter input');
+        if (searchInput.length) {
+            searchInput.off('input search');
+            searchInput.on('input', function () {
+                var searchValue = $(this).val();
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(async () => {
+                    if (currentSearch !== searchValue) {
+                        currentSearch = searchValue;
+                        currentPage = 1;
+                        await getData(currentSatellite, true);
+                    }
+                }, 500);
+            });
+        }
+    }, 500);
+});
+
+    async function getStats() {
+        await makeGetRequest(baseUrl + `getDeviceStats`).then(response => {
+            if (response != null) {
+                var dataList = response.results;
+                $('#deviceCount').html(dataList.deviceCount);
+                $('#onlineDevices').html(dataList.activeDevices);
+                $('#deactiveDevices').html(dataList.deactiveDevices);
+                $('#devicesOnHold').html(dataList.devicesOnHold);
+            }
+        });
+    }
+    async function sateliteChangeListenerForModal() {
+    var sateliteValue = document.getElementById("sateliteId").value;
+    $("#Location").val(sateliteValue);
+}
+    async function getData(sateliteValue = "", preserveScroll = true) {
+    var scrollPosition = 0;
+    if (preserveScroll) {
+        scrollPosition = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
+    }
+
+    currentSatellite = sateliteValue;
+
+    $('#dataTable').addClass('loading');
+
+     if (!$.fn.DataTable.isDataTable('#dataTable')) {
+        $('#dataTable').DataTable({
+            searching: true,
+            paging: false,
+            info: false,
+            order: [[0, "desc"]],
+            destroy: true
+        });
+    }
+    var table = $('#dataTable').DataTable();
+
+    const requestBody = {
+        location: sateliteValue ?? "",
+        pageNumber: currentPage,
+        pageSize: pageSize,
+        searchTerm: currentSearch
+    };
+
+    await makePostRequest(requestBody, baseUrl + "getDeviceByLocation")
+        .then(response => {
+            if (response != null && response.results != null) {
+                 totalRecords = response.results[0]?.totalCount ?? 0; 
+               
+                    table.clear();
+                
+                
+                for (let i in response.results) {
+                    var dataList = response.results[i];
+
+                    var bearerEmail = dataList.deviceBearerData != null
+                        ? dataList.deviceBearerData.email
+                        : `<p class="text-danger">UNSET</p>`;
+
+                    var supervisorEmail = dataList.deviceSuperevisorData != null
+                        ? dataList.deviceSuperevisorData.email
+                        : `<p class="text-danger">UNSET</p>`;
+
+                    var deviceStatus = dataList.deviceStatusData != null
+                        ? `<p class="${getStatusColor(dataList.deviceStatusData.title)}">${dataList.deviceStatusData.title}</p>`
+                        : `<p class="text-danger">UNSET</p>`;
+
+                    var location = dataList.netPurLocationModel != null
+                        ? dataList.location
+                        : `<p class="text-danger">UNSET</p>`;
+
+                    table.row.add([
+                        dataList.id,
+                        dataList.deviceId,
+                        dataList.prefix ?? '',
+                        dataList.title ?? '',
+                        dataList.serialNumber ?? '',
+                        location,
+                        dataList.createdBy ?? '',
+                        convertTimeStampToDate(dataList.dateCreated),
+                        dataList.modifiedBy ?? '',
+                        convertTimeStampToDate(dataList.dateModified),
+                        bearerEmail,
+                        supervisorEmail,
+                        deviceStatus,
+                        dataList.syncPeriod ?? '',
+                        `<div class="d-flex justify-content-around">
+                            <button class="btn bg-transparent text-info" onclick="editModel('${i}')">View</button>
+                        </div>`
+                    ]);
+                }
+                table.draw(false);
+                updatePaginationUI(); 
+            }
+        });
+
+    $('#dataTable').removeClass('loading');
+    
+    if (preserveScroll && scrollPosition > 0) {
+        setTimeout(() => {
+            window.scrollTo({
+                top: scrollPosition,
+                behavior: 'instant'
+            });
+        }, 50);
+    }
+}
+
+    async function deleteFunction(id) {
+        var confirmText = "Are you sure you want to delete this device?";
+        if (confirm(confirmText)) {
+            await makeGetRequest(baseUrl + `deleteDevices?id=${id}`).then(async response => {
+                if (response != null) {
+                    console.log(response);
+                    if (response.error) {
+                        alertify.error("Failed to Delete Device");
+                    } else {
+                        alertify.success("Device Successfuly Deleted");
+                        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+                        await getData(currentSatellite);
+                    }
+                }
+            });
+        }
+    }
+
+    async function editModel(index) {
+        var table = $('#dataTable').DataTable();
+
+        var Id = table.row(index).data()[0];
+        var DeviceId = table.row(index).data()[1];
+        var Title = table.row(index).data()[3];
+        var SerialNumber = table.row(index).data()[4];
+        var deviceBearer = table.row(index).data()[10];
+        var deviceSuper = table.row(index).data()[11];
+        var locationData = table.row(index).data()[5];
+        var status = table.row(index).data()[12];
+        var syncPeriod = table.row(index).data()[13];
+
+        await getNeededData(locationData);
+
+        $('input[name=Id]').val(Id);
+        $('input[name=DeviceId]').val(DeviceId);
+        $('input[name=SerialNumber]').val(SerialNumber);
+        $('input[name=Title]').val(Title);
+        $('input[name=SyncPeriod]').val(syncPeriod);
+
+        getSelectValue("deviceBearerId", deviceBearer.trim());
+        getSelectValue("DeviceSupervisorId", deviceSuper.trim());
+
+        $('#modal').modal('show');
+    }
+
+    async function getNeededData(locationData) {
+        $('#deviceStatusId').empty();
+
+        await makeGetRequest(baseUrl + `getAllDeviceStatus`).then(async response => {
+            if (response != null) {
+                for (let i in response.results) {
+                    var dataList = response.results[i];
+                    $('#deviceStatusId').append($('<option>', {
+                        value: dataList.id,
+                        text: dataList.title,
+                    }));
+                }
+            }
+        });
+
+        await getStaffData(locationData);
+        await getProvinceDataForModal(locationData);
+    }
+
+   async function getStaffData(locationData) {
+
+    $('#deviceBearerId').empty();
+    $('#DeviceSupervisorId').empty();
+
+    const requestBody = {
+        location: locationData,
+        pageNumber: 1,
+        pageSize: 10,
+        searchTerm: ""
+    };
+
+    try {
+
+        const response = await $.ajax({
+            url: baseUrl + 'getStaffByLocation',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(requestBody)
+        });
+
+        if (response != null && response.results != null) {
+
+            for (let i in response.results) {
+
+                var dataList = response.results[i];
+
+                $('#deviceBearerId').append($('<option>', {
+                    value: dataList.staffId,
+                    text: `${dataList.staffData.email} - [${dataList.staffData.firstName} ${dataList.staffData.lastName}]`
+                }));
+
+                $('#DeviceSupervisorId').append($('<option>', {
+                    value: dataList.staffId,
+                    text: `${dataList.staffData.email} - [${dataList.staffData.firstName} ${dataList.staffData.lastName}]`
+                }));
+            }
+        }
+
+    } catch (error) {
+
+        console.error('Error:', error);
+
+    }
+}
+
+    async function getProvinceDataForModal(locationData) {
+        $('#provinceId').empty();
+
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (let i in response.results) {
+                    var dataList = response.results[i];
+                    $('#provinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+            }
+        });
+
+        var locationName = [];
+        await makeGetRequest(baseUrl + "getByLocation?location=" + locationData).then(async response => {
+            if (response != null) {
+                var data = response.results;
+                if (data != null) {
+                    locationName = data.name.split("-");
+                }
+                getSelectValue("provinceId", locationName[2]);
+            }
+        });
+        await provinceChangeListenerForModal(locationName[1], locationName[0]);
+    }
+
+    async function provinceChangeListenerForModal() {
+        $('#districtId').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId").value;
+        var district = getCookie("district");
+
+        let url = (district == "null")
+            ? `${baseUrl}getDistricts?provinceCode=${provinceValue}`
+            : `${baseUrl}getDistrictsByName?provinceCode=${provinceValue}&district=${district}`;
+
+        await makeGetRequest(url).then(async response => {
+            if (response != null) {
+                for (let i in response.results) {
+                    let item = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: item.location.trim(),
+                        text: item.name.trim(),
+                    }));
+                }
+                await districtChangeListenerForModal();
+            }
+        });
+
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListenerForModal() {
+        $('#sateliteId').empty();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("districtId").value;
+
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`)
+            .then(async response => {
+                if (response != null) {
+                    for (let i in response.results) {
+                        let item = response.results[i];
+                        $('#sateliteId').append($('<option>', {
+                            value: item.location.trim(),
+                            text: item.name.trim(),
+                        }));
+                    }
+                }
+            });
+
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+    async function editForm() {
+        $("#btnSpinner").removeClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+
+        formData.SateliteId = formData.SateliteId.split(",")[0];
+        formData.districtId = formData.districtId.split(",")[0];
+        formData.provinceId = formData.provinceId.split(",")[0];
+        formData.modifiedBy = username;
+        formData.username = username;
+        console.log(formData);
+
+        await makePostRequest(formData, baseUrl + "updateDevices").then(async response => {
+            console.log(response);
+            if (response.error) {
+                alertify.error('Unsuccessful - ' + response.errorMessage);
+                console.log(response.errorMessage);
+            } else {
+                alertify.success("Device Updated");
+                $('#dataTable').DataTable({ "bDestroy": true }).clear();
+                await getData(currentSatellite);
+                await getStats();
+            }
+        });
+
+        $("#btnSpinner").addClass('d-none');
+        $('#modal').modal('hide');
+    }
+
+    // ========== Functions for Location Filter (globalSearch) ==========
+    
+    async function getProvinceData2() {
+        var province = getCookie("province");
+        
+        $('#provinceId2').empty();
+
+        if (province == "null") {
+            await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+                if (response != null) {
+                    for (let i in response.results) {
+                        let dataList = response.results[i];
+                        $('#provinceId2').append($('<option>', {
+                            value: dataList.location.trim(),
+                            text: dataList.name.trim(),
+                        }));
+                    }
+                    await provinceChangeListener2();
+                }
+            });
+        } else {
+            await makeGetRequest(baseUrl + `getProvincesByCode?provinceCode=${province}`).then(async response => {
+                if (response != null) {
+                    for (let i in response.results) {
+                        let dataList = response.results[i];
+                        $('#provinceId2').append($('<option>', {
+                            value: dataList.location.trim(),
+                            text: dataList.name.trim(),
+                        }));
+                    }
+                    await provinceChangeListener2();
+                }
+            });
+        }
+    }
+
+    async function provinceChangeListener2() {
+        $('#districtId2').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId2").value;
+        
+        $('#districtId2').append($('<option>', {
+            value: "",
+            text: "-- Select District --",
+        }));
+        
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (let i in response.results) {
+                    let dataList = response.results[i];
+                    $('#districtId2').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListener2();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+   async function districtChangeListener2() {
+    $('#sateliteId2').empty();
+    $("#sateliteSpinner").removeClass('d-none');
+
+    var districtValue = document.getElementById("districtId2").value;
+    
+    $('#sateliteId2').append($('<option>', {
+        value: "",
+        text: "-- Select Satellite --",
+    }));
+    
+    if (districtValue && districtValue !== "") {
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (let i in response.results) {
+                    let dataList = response.results[i];
+                    $('#sateliteId2').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+            }
+        });
+    } else {
+        currentPage = 1;
+        currentSatellite = "";
+        await getData("");
+    }
+    
+    $("#sateliteSpinner").addClass('d-none');
+}
+
+    async function sateliteChangeListener2() {
+        var sateliteValue = document.getElementById("sateliteId2").value;
+         if (sateliteValue === "" || sateliteValue === null) {
+        currentPage = 1;
+        currentSatellite = "";
+        await getData("");
+    } else {
+        currentPage = 1;
+        currentSatellite = sateliteValue;
+        await getData(sateliteValue);
+    }
+    }
+
+var savedScrollPosition = 0;
+
+function saveCurrentScrollPosition() {
+    savedScrollPosition = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
+}
+
+function restoreSavedScrollPosition() {
+    if (savedScrollPosition > 0) {
+        setTimeout(() => {
+            window.scrollTo({
+                top: savedScrollPosition,
+                behavior: 'instant'
+            });
+        }, 100);
+    }
+}
+
+function updatePaginationUI() {
+    var totalPages = Math.ceil(totalRecords / pageSize);
+    if (totalPages === 0) totalPages = 1;
+
+    $('#pageNumberText').text(`Page ${currentPage} of ${totalPages}`);
+    $('#btnPrev').prop('disabled', currentPage <= 1);
+    $('#btnNext').prop('disabled', currentPage >= totalPages);
+}s
+
+async function nextPage() {
+    var totalPages = Math.ceil(totalRecords / pageSize);
+    if (currentPage >= totalPages) return;
+    saveCurrentScrollPosition();
+    currentPage++;
+    await getData(currentSatellite, false);
+    restoreSavedScrollPosition();
+}
+
+async function previousPage() {
+    if (currentPage <= 1) return;
+    saveCurrentScrollPosition();
+    currentPage--;
+    await getData(currentSatellite, false);
+    restoreSavedScrollPosition();
+}
+</script>
+
+    

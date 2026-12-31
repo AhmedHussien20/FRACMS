@@ -1,0 +1,740 @@
+﻿@page
+@model Crop_Management_System.Pages.Transactions.IndexModel
+@{
+}
+
+<div>
+    <h4 class="mt-4">Transactions</h4>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active"><a href='@Url.Action("Index","Home")' class="ml-1 mr-1">Dashboard</a> / Transactions</li>
+    </ol>
+
+    <!-- colored cards stats -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white mb-4">
+                <div class="card-body">
+                    <!-- fetch user# -->
+                    <h4>Transactions</h4>
+                    <span class="font-weight-bold" id="transNum">00<br>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-white mb-4">
+                <div class="card-body">
+                    <h4>Pending Transactions</h4>
+                    <span class="font-weight-bold" id="pendingTrans">00<br>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white mb-4">
+                <div class="card-body">
+                    <h4>Approved Transactions</h4>
+                    <span class="font-weight-bold" id="approvedTrans">00<br>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white mb-4">
+                <div class="card-body">
+                    <h4>Crop Value</h4>
+                    <span id="revenuNum"><b>K 00,000</b><br>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Filters *@
+    <div class="mb-4">
+        <div class="row">
+            <div class="col-md-6">
+                <a onclick="getProvinceData()" class="btn btn-outline-primary w-100" data-toggle="collapse" href="#locationFilter" role="button" aria-expanded="false"
+                   aria-controls="locationFilter">
+                    <h5>
+                        Location Filter
+                        <i class="icofont-dotted-down"></i>
+                    </h5>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a class="btn btn-outline-primary w-100" data-toggle="collapse" href="#dateFilter" role="button" aria-expanded="false"
+                   aria-controls="dateFilter">
+                    <h5>
+                        Date Filter
+                        <i class="icofont-dotted-down"></i>
+                    </h5>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @* Location Filter *@
+    <div class="mb-4">
+        <div id="locationFilter" class="collapse border border-info rounded p-3">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                    <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="font-weight-bold">
+                        <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        District
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                    </select>
+                    <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="onDistrictButtonClick()">District Action</button>
+                </div>
+                <div class="col-md-4">
+                    <label class="font-weight-bold">
+                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Satellite
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="SateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
+                    </select>
+                    <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="onSateliteButtonClick()">Satellite Action</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Filter--> 
+    <!-- Bank Details Section -->
+    <div class="card mb-4 border border-success">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label class="font-weight-bold">Bank Details</label>
+                    <div class="d-flex">
+                        <select class="form-control me-2 w-75" id="bankDetails" onchange="getBankData()">
+                          
+                            <!-- Add more options here -->
+                        </select>
+                        <button type="button" class="btn btn-outline-info w-25" onclick="getBankData()">Get</button>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <label class="font-weight-bold">Bank Name</label>
+                    <input type="text" class="form-control" id="bankName" value="Zambia Industrial Commercial Bank (ZICB) Grant A/C" readonly />
+                </div>
+            </div>
+
+            <div class="row mt-3 text-center">
+                <div class="col-md-2">
+                    <label class="font-weight-bold">Bank Balance</label>
+                    <input type="text" class="form-control text-success" id="bankBalance" readonly />
+                </div>
+                <div class="col-md-2">
+                    <label class="font-weight-bold">BCL Not Posted</label>
+                    <input type="text" class="form-control" id="bclNotPosted" readonly />
+                </div>
+                <div class="col-md-2">
+                    <label class="font-weight-bold">AP Not Posted</label>
+                    <input type="text" class="form-control" id="apNotPosted" readonly />
+                </div>
+                <div class="col-md-2">
+                    <label class="font-weight-bold">CB Not Posted</label>
+                    <input type="text" class="form-control" id="cbNotPosted" readonly />
+                </div>
+                <div class="col-md-2">
+                    <label class="font-weight-bold">Net Balance</label>
+                    <input type="text" class="form-control text-info" id="netBalance" readonly />
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    @* Date Filter *@
+    <div class="mb-4">
+        <div id="dateFilter" class="collapse border border-info rounded p-3">
+            <div class="row  ">
+                <div class="col-md-6">
+                    <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
+                    <input id="startDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-md-6">
+                    <label class="font-weight-bold">
+                        <span class="d-none spinner-border"></span>
+                        End Date
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <input id="endDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-md-12 mt-4">
+                    <button onclick="dateFilter()" class="btn btn-outline-primary w-100">Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- database table -->
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-table mr-1"></i>
+            Current Transactions
+            <span id="tableSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead class="text-center">
+                        <tr>
+                            <th></th>
+                            <th>PRCN Number</th>
+                            <th>RMS-RefNo</th>
+                            <th>PRCN Date </th>
+                            <th>Date Verified</th>
+                            <th>Farmer NRC Number</th>
+                            <th>Farmer Name</th>
+                            <th>Satelite Depot</th>
+                            <th>Crop Code</th>
+                            <th>Crop Name</th>
+                            <th>Unit</th>
+                            <th>Item Price</th>
+                            <th>Bags Received</th>
+                            <th>Crop Value</th>
+                            <th>Value (selectable)</th>
+                            <th>Cumulative</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData" class=""></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Totals -->
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <label class="font-weight-bold">PRCN Nos Not Verified</label>
+            <input type="text" class="form-control" id="notVerifiedCount" readonly />
+        </div>
+        <div class="col-md-3">
+            <label class="font-weight-bold">Total For All Rows</label>
+            <input type="text" class="form-control" id="totalRows" readonly />
+        </div>
+        <div class="col-md-3">
+            <label class="font-weight-bold">Selected Rows</label>
+            <input type="text" class="form-control" id="selectedRows" readonly />
+        </div>
+        <div class="col-md-3">
+            <label class="font-weight-bold">Balance</label>
+            <input type="text" class="form-control" id="calculatedBalance" readonly />
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4 justify-content-end">
+        <div class="col-auto">
+            <button class="btn btn-outline-primary" onclick="calculateBalance()">
+                <i class="fas fa-calculator"></i> Calculate
+            </button>
+            <button class="btn btn-success ml-2" onclick="proceedWithBankBalance()">
+                <i class="fas fa-check"></i> Proceed With Bank Balance
+            </button>
+        </div>
+    </div>
+
+
+</div>
+
+ 
+
+<script>
+    var url;
+    var today = new Date();
+    var startIndex = 0;
+    var batchSize = 100;
+    var dataTable;
+    var responseList = [];
+
+    $(document).ready(async function () {
+        $('#startDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(today));
+        initializeDatatable();
+        //await getData(false, false, false, getDateValue(today), getDateValue(today), null);
+    
+        displayMainBody();
+    });
+
+ 
+
+    async function statusFilterChanged() {
+        const status = document.getElementById("statusFilterSelect").value;
+        const startDate = $('#startDate').val();
+        const endDate = $('#endDate').val();
+        const sateliteValue = document.getElementById("sateliteId").value; 
+
+        const isDateFilterExpanded = document.getElementById("dateFilter").classList.contains("show");
+        const filterLocation = !!sateliteValue;
+        const filterDate = isDateFilterExpanded && !!startDate && !!endDate;
+        const shouldfilter = filterLocation || filterDate;
+
+        startIndex = 0;
+        responseList = [];
+        dataTable.clear().draw();
+        await getData(shouldfilter, filterDate, filterLocation, startDate, endDate, sateliteValue, status);
+    }
+
+    async function getData(shouldFilter, dateFilter, locationFilter, startDate, endDate, location) {
+        $("#tableSpinner").removeClass('d-none');
+        // $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        var formData = {
+            "startDate": startDate,
+            "endDate": endDate,
+            "shouldFilter": shouldFilter,
+            "dateFilter": dateFilter,
+            "locationFilter": locationFilter,
+            "location": location,
+            "startIndex": startIndex,
+            "batchSize": batchSize,
+           
+        };
+
+        console.log(formData);
+        await makePostRequest(formData, baseUrl + "getAllPRCN").then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    responseList.push(dataList);
+                    dataTable.row.add([
+                        `<input type="checkbox" data-id="${dataList.sTranNo}" ${dataList.status !== 'Pending' ? 'disabled' : '' }/>`,
+                        dataList.sTranNo,
+                        `<label class="small">Name: <br><b>${dataList.sVendorName}</b></label>
+                         <label class="small">NRC: <br><b>${dataList.sVendorID}</b></label>`,
+                        `<label class="small">Crop: <br><b>${dataList.sItemDescr}</b></label><br>`,
+                        `<label class="small">NoOfBags: <br><b>${dataList.noOfBags}</b></label><br>
+                         <label class="small">UnitCost: <br><b>${dataList.sUnitCost}</b></label>
+                         <label class="small">Total: <br><b>${checkIfValid(dataList.dDocTotal, dataList.retractedAmount, dataList.status)}</b></label>`,
+                        `<label class="small">Province: <br><b>${dataList.province}</b></label><br>
+                         <label class="small">District: <br><b>${dataList.district}</b></label><br>
+                         <label class="small">Satelite: <br><b>${dataList.satelite}</b></label>`,
+                        `<label class="small">Name: <br><b>${dataList.verifyUser}</b></label><br>
+                         <label class="small">Date Verified: <br><b>${convertTimeStampToDate(dataList.dateverify)}</b></label>`,
+                        highlightStatus(dataList.status, i),
+                        dataList.dtDateTime,
+                        `<div class="d-flex justify-content-between">
+                            ${dataList.status != 'Pending' ?
+                            `<button class="btn bg-transparent text-success" disabled>Change Status</button>` :
+                            `<button class="btn bg-transparent text-success" onclick="editModel('${dataList.sTranNo}', '${dataList.status}')">Change Status</button>`}
+                        </div>`,
+                    ]);
+                }
+                dataTable.draw(false);
+                startIndex += batchSize;
+                const checkboxes = document.querySelectorAll('#dataTable input[type="checkbox"]');
+                checkboxes.forEach((checkbox) => {
+                    checkbox.addEventListener('change', handleCheckboxChange);
+                });
+            }
+        });
+        $("#tableSpinner").addClass('d-none');
+    }
+
+    // Function to handle checkbox change event (same as before)
+    function handleCheckboxChange(event) {
+        const row = event.target.parentNode.parentNode;
+        // Do something with the checkbox state and the associated data
+        if (event.target.checked) {
+            console.log(`Checkbox in row ${row.rowIndex} is checked.`);
+            console.log(row.cells[1].innerText);
+
+		} else {
+            console.log(`Checkbox in row ${row.rowIndex} is unchecked.`);
+           
+        }
+        const selected = document.querySelectorAll('#dataTable input[type="checkbox"]:checked');
+        const btn = document.getElementById("btnVerifySelected");
+        if(btn){
+            if(selected.length > 0){
+                btn.removeAttribute("disabled");
+            }else{
+                btn.setAttribute("disabled",true);
+            }
+        }
+            
+                
+
+    }
+    window.addEventListener("scroll", async function () {
+        var windowHeight = window.innerHeight;
+        var documentHeight = document.documentElement.scrollHeight;
+        var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
+        if (scrollPosition + windowHeight >= documentHeight) {
+            // Bottom of the page is reached
+            console.log('Bottom of the page is reached');
+            // Your code here to handle the event when the bottom of the page is reached
+            // For example, you can load more data, trigger lazy loading, or perform any other action.
+            var sateliteValue = document.getElementById("sateliteId").value;
+            console.log(sateliteValue);
+            if (sateliteValue != null && sateliteValue != "") {
+                await getData(true, false, true, getDateValue(today), getDateValue(today), sateliteValue);
+            } else {
+                await getData(false, false, false, getDateValue(today), getDateValue(today), null);
+            }
+            console.log(startIndex.toString());
+        }
+    });
+
+    /*function editModel(index) {
+        var table = $('#dataTable').DataTable();
+        var Id = table.row(index).data()[0];
+        var Status = $(`#status_${index}`).html();
+        console.log(Status);
+        $('input[name=sTranNo]').val(Id);
+        console.log(index);
+        getSelectValue("status", Status);
+        $('#modal').modal('show');
+    }*/
+
+       function editModel(sTranNo, status, isMulti = false) {
+        const table = $('#dataTable').DataTable();
+        console.log('str',sTranNo);
+        console.log('isMulti',isMulti);
+           if (isMulti) {
+        $('input[name=sTranNo]').val(''); // clear single ID
+        $('input[name=multiUpdateStatus]').val(true); // set value instead of .data
+        $('input[name=updatedIds]').val(sTranNo); // comma-separated IDs
+        getSelectValue("status", status);
+    } else {
+        $('input[name=sTranNo]').val(sTranNo);
+        $('input[name=multiUpdateStatus]').val(false); // set value
+        $('input[name=updatedIds]').val('');
+        getSelectValue("status", status);
+    }
+
+        $('#modal').modal('show');
+    }
+
+
+    async function editForm() {
+        $("#btnSpinner").removeClass('d-none');
+        
+        const sTranNo = $('input[name="sTranNo"]').val(); // may be one or multiple IDs
+        const updatedIds = $('input[name="updatedIds"]').val(); // may be one or multiple IDs
+        const multiUpdateStatus = $('input[name="multiUpdateStatus"]').val() === "true"; // may be one or multiple IDs
+        
+        const formData = {
+            id: sTranNo,                        // for single update
+            updatedIds: updatedIds,                // for multi update
+            Status: $('#status').val(),
+            multiUpdateStatus: multiUpdateStatus
+        };
+
+        console.log("Submitting:", formData);
+
+            await makePostRequest(formData, baseUrl + "updatePRCN").then(async response => {
+        if (response.error) {
+            alertify.error('Unsuccessful - ' + response.errorMessage);
+        } else {
+            alertify.success("Record Updated");
+
+            //  Refresh the table with current filters
+            const status = document.getElementById("statusFilterSelect").value;
+            const startDate = $('#startDate').val();
+            const endDate = $('#endDate').val();
+            const sateliteValue = document.getElementById("sateliteId").value;
+
+            startIndex = 0;
+            responseList = [];
+            dataTable.clear().draw();
+            await getData(true, true, !!sateliteValue, startDate, endDate, sateliteValue, status);
+        }
+    });
+
+        $("#btnSpinner").addClass('d-none');
+        $('#modal').modal('hide');
+    }
+
+    async function getBankData() {
+        const selectedBank = document.getElementById("bankDetails").value;
+        // Fetch and update fields if needed
+        // Example: Call your API or update hardcoded fields
+
+        console.log("Bank selected:", selectedBank);
+        if(!selectedBank) return;
+        const response = await makeGetRequest(`${baseUrl}bank/summary?bankCode=${selectedBank}`);
+        if(!response || !response.results) return;
+        let bankBalance = 0;
+        let bclNotPosted = 0;
+        let apNotPosted = 0;
+        let cbNotPosted = 0;
+        let bankName = '';
+
+
+        // checking the type 
+        response.results.forEach(item =>{
+            switch(item.type){
+                case 1:
+                    bankBalance = item.bankBal;
+                    bankName = item.bankName;
+                    break;
+                case 2:
+                    bclNotPosted = item.bankBal;
+                    break;
+                case 3:
+                    apNotPosted = item.bankBal;
+                    break;
+                case 4:
+                    cbNotPosted:item.bankBal;
+                    break;
+            }
+        });
+
+        const netBalance = bankBalance - bclNotPosted - apNotPosted - cbNotPosted;
+
+        // Set UI fields
+        document.getElementById("bankName").value = bankName;
+        document.getElementById("bankBalance").value = bankBalance.toFixed(3);
+        document.getElementById("bclNotPosted").value = bclNotPosted.toFixed(3);
+        document.getElementById("apNotPosted").value = apNotPosted.toFixed(3);
+        document.getElementById("cbNotPosted").value = cbNotPosted.toFixed(3);
+        document.getElementById("netBalance").value = netBalance.toFixed(3);
+    }
+
+    //date Filter
+    async function dateFilter() {
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+        var sateliteValue = document.getElementById("sateliteId").value;
+        var filterLocation = true;
+        if (sateliteValue == null || sateliteValue == '') {
+            filterLocation = false;
+        }
+        //$('#dataTable').DataTable({ "bDestroy": true }).clear();
+        startIndex = 0;
+        responseList = [];
+        dataTable.clear().draw();
+        filterDate = true;
+        await getData(true, filterDate, filterLocation, startDate, endDate, null);
+    }
+
+    async function getProvinceData() {
+        var province = getCookie("province");
+        console.log(province);
+        if (province == "null") {
+            await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+                if (response != null) {
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#provinceId').append($('<option>', {
+                            value: dataList.location.trim(),
+                            text: dataList.name.trim(),
+                        }));
+                    }
+                    await provinceChangeListener();
+                }
+            });
+        } else {
+            await makeGetRequest(baseUrl + `getProvincesByCode?provinceCode=${province}`).then(async response => {
+                if (response != null) {
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#provinceId').append($('<option>', {
+                            value: dataList.location.trim(),
+                            text: dataList.name.trim(),
+                        }));
+                    }
+                    await provinceChangeListener();
+                }
+            });
+        }
+
+    }
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        //$('#dataTable').DataTable({ "bDestroy": true }).clear();
+        dataTable.clear().draw();
+        responseList = [];
+        $("#districtSpinner").removeClass('d-none');
+        var district = getCookie("district");
+        var provinceValue = document.getElementById("provinceId").value;
+        if (district == "null") {
+            await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+                if (response != null) {
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#districtId').append($('<option>', {
+                            value: dataList.location.trim(),
+                            text: dataList.name.trim(),
+                        }));
+                    }
+                    await districtChangeListener();
+                }
+            });
+        } else {
+            await makeGetRequest(baseUrl + `getDistrictsByName?provinceCode=${provinceValue}&district=${district}`).then(async response => {
+                if (response != null) {
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#districtId').append($('<option>', {
+                            value: dataList.location.trim(),
+                            text: dataList.name.trim(),
+                        }));
+                    }
+                    await districtChangeListener();
+                }
+            });
+        }
+
+        $("#districtSpinner").addClass('d-none');
+    }
+
+        async function districtChangeListener() {
+        $('#sateliteId').empty();
+        dataTable.clear().draw();
+        responseList = [];
+        $("#sateliteSpinner").removeClass('d-none');
+
+        // ✅ Get the district value first
+        var districtValue = document.getElementById("districtId").value;
+
+        // 🔹 Get Banks for the District
+        const bankDetailsSelect = document.getElementById("bankDetails");
+        bankDetailsSelect.innerHTML = ""; // Clear previous values
+
+        await makeGetRequest(`${baseUrl}bank/district?districtId=${districtValue}`).then(response => {
+            if (response?.results?.length > 0) {
+                response.results.forEach(bankId => {
+                    const cleanedBankId = bankId.trim();
+                    const option = document.createElement("option");
+                    option.value = cleanedBankId;
+                    option.text = cleanedBankId;
+                    bankDetailsSelect.appendChild(option);
+                });
+            }
+        });
+
+        // 🔹 Get Satelites for the District
+        await makeGetRequest(`${baseUrl}getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (const dataList of response.results) {
+                    $('#sateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListener();
+            }
+        });
+
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+
+    async function sateliteChangeListener() {
+         
+        $("#deviceSpinner").removeClass('d-none');
+        //$('#dataTable').DataTable({ "bDestroy": true }).clear();
+        responseList = [];
+
+        var sateliteValue = document.getElementById("sateliteId").value; 
+
+        startIndex = 0;
+        dataTable.clear().draw();
+        initializeDatatable();
+        filterDate= false;
+        //await getData(true, filterDate, true, getDateValue(today), getDateValue(today), sateliteValue);
+        $("#deviceSpinner").addClass('d-none');
+    }
+    //end of date filter
+
+
+    async function onDistrictButtonClick() {
+        const districtValue = document.getElementById("districtId").value;
+
+        if (!districtValue) {
+            alert("Please select a district.");
+            return;
+        }
+
+        await makeGetRequest(`${baseUrl}bcl/list?type=district&code=${districtValue}`).then(async response => {
+            if (response != null && response.results?.length) {
+                // Clear old options
+                console.log(response)
+            } else {
+                alert("No satellites found for this district.");
+            }
+        }).catch(error => {
+            console.error("Error fetching satellites:", error);
+            alert("Failed to load satellite data.");
+        });
+    }
+
+ 
+
+
+    function onSateliteButtonClick() {
+        alert("Satellite button clicked!");
+    }
+
+    
+
+    function checkIfValid(val, retractedAmount, status) {
+        status = status.toLowerCase();
+        if (status == "retract") {
+            return `<p class="text-danger"><del>${converToMoneyFormat(retractedAmount)}</del></p>
+                    <p class="text-danger">${converToMoneyFormat(0)}</p>`;
+        } else {
+            return ` <p class="text-success">${converToMoneyFormat(val)}</p>`;
+        }
+    }
+      
+
+    function initializeDatatable() {
+        dataTable = $('#dataTable').DataTable({
+            dom: 'Bfrti',
+            buttons: [
+                     
+
+                'copy', {
+                    text: 'CSV', action: function (e, dt, node, config) {
+                        // Define headers for the Excel file
+                        const headers = ['sTranNo', 'rcpno', 'dtDateTime', 'verifyDate', 'sVendorID', 'sVendorName', 'Province', 'District', 'Satelite', 'sItemNo', 'sItemDescr', 'sUnit', 'NoOfBags', 'sUnitCost', 'dDocTotal', 'bclpost', 'bcllisting', 'RetractedAmount', 'Status', 'verifyUser', 'RetractedNumberOfBags', 'DateModifyBy', 'DateModify'];
+                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
+                        const csvContent = csvData.map(row => row.join(',')).join('\n');
+                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const csvURL = URL.createObjectURL(csvBlob);
+                        const link = document.createElement('a');
+                        link.setAttribute('href', csvURL);
+                        link.setAttribute('download', 'CropManagementSystem_PRCN.csv');
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                }, {
+                    text: 'EXCEL', action: function (e, dt, node, config) {
+                        // Define headers for the Excel file
+                        const headers = ['sTranNo', 'rcpno', 'dtDateTime', 'verifyDate', 'sVendorID', 'sVendorName', 'Province', 'District', 'Satelite', 'sItemNo', 'sItemDescr', 'sUnit', 'NoOfBags', 'sUnitCost', 'dDocTotal', 'bclpost', 'bcllisting', 'RetractedAmount', 'Status', 'verifyUser', 'RetractedNumberOfBags', 'DateModifyBy', 'DateModify'];
+                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
+                        const csvContent = csvData.map(row => row.join(',')).join('\n');
+                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const csvURL = URL.createObjectURL(csvBlob);
+                        const link = document.createElement('a');
+                        link.setAttribute('href', csvURL);
+                        link.setAttribute('download', 'CropManagementSystem_PRCN.csv');
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                }, 'pdf', 'print'
+            ],
+            "pageLength": 20000,
+            "columnDefs": [{ "width": "15%", "targets": 5 }],
+            "order": [[7, "desc"]],
+            "bDestroy": true,
+        });
+
+    }
+</script>
+
+

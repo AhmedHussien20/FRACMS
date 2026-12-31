@@ -1,0 +1,515 @@
+﻿@page
+@model Crop_Management_System.Pages.Transactions.RetractRequestsModel
+@{ }
+
+<style>
+    #dataTable {
+        transition: opacity 0.2s ease;
+    }
+    #dataTable.loading {
+        opacity: 0.3;
+    }
+    body {
+        overflow-anchor: none;
+    }
+</style>
+
+<div>
+    <h4 class="mt-4">Retract Requests</h4>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">
+            <a href='@Url.Action("Index","Home")' class="ml-1 mr-1">Dashboard</a> / Retract Requests
+        </li>
+    </ol>
+
+    <!-- Location Filter Button / Header -->
+    <div class="mb-4">
+        <div class="row">
+            <div class="col-md-12">
+                <a class="btn btn-outline-primary w-100" data-toggle="collapse" href="#locationFilter" role="button" aria-expanded="true" aria-controls="locationFilter">
+                    <h5>
+                        Location Filter
+                        <i class="icofont-dotted-down"></i>
+                    </h5>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Filter (Province, District, Satellite) -->
+    <div class="mb-4">
+        <div id="locationFilter" class="collapse show border border-info rounded p-3">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="font-weight-bold">
+                        <span id="provinceSpinner" class="d-none spinner-border spinner-grow-sm"></span>
+                        Province <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="provinceId" id="provinceId" onchange="provinceChangeListener()">
+                        <option value="">-- All Provinces --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="font-weight-bold">
+                        <span id="districtSpinner" class="d-none spinner-border spinner-grow-sm"></span>
+                        District <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()">
+                        <option value="">-- All Districts --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="font-weight-bold">
+                        <span id="sateliteSpinner" class="d-none spinner-border spinner-grow-sm"></span>
+                        Satellite <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="SateliteId" id="sateliteId" onchange="sateliteChangeListener()">
+                        <option value="">-- All Satellites --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="mb-4">
+        <div id="statusFilter" class="border border-info rounded p-3">
+            <div class="row">
+                <div class="col-md-12">
+                    <label class="font-weight-bold">Status <i class="icofont-dotted-down"></i></label>
+                    <select class="form-control" id="statusFilterSelect" onchange="statusFilterChanged()">
+                        <option value="Pending" selected>Pending</option>
+                        <option value="">-- All --</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table Card -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-table mr-1"></i>
+            Current Retract Requests
+            <span id="tableSpinner" class="d-none spinner-border spinner-grow-sm"></span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>PRCN</th>
+                            <th>Location</th>
+                            <th>PRCN Status</th>
+                            <th>Reason</th>
+                            <th>Requested By</th>
+                            <th>Requested At</th>
+                            <th>Status</th>
+                            <th>Current Approver</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-center align-items-center mt-3 mb-3">
+    <button id="btnPrev" class="btn btn-outline-secondary mr-2" onclick="previousPage()">Previous</button>
+    <span id="pageNumberText" class="font-weight-bold mx-3">Page 1</span>
+    <button id="btnNext" class="btn btn-primary" onclick="nextPage()">Next</button>
+</div>
+
+<!-- Approve/Reject Modal -->
+<div id="approvalModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Review Retract Request</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="selectedRequestId" />
+                <div class="form-group">
+                    <label class="font-weight-bold">PRCN</label>
+                    <input type="text" class="form-control" id="modalPrcnId" disabled />
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold">Reason</label>
+                    <textarea class="form-control" id="modalReason" disabled rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold">Action</label>
+                    <select class="form-control" id="modalAction">
+                        <option value="Approved">Approve</option>
+                        <option value="Rejected">Reject</option>
+                    </select>
+                </div>
+                <div class="form-group" id="rejectionReasonGroup" style="display:none;">
+                    <label class="font-weight-bold">Rejection Reason</label>
+                    <textarea class="form-control" id="modalRejectionReason" rows="3" placeholder="Please provide reason for rejection"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitApproval()">
+                    <span id="btnSpinner" class="d-none spinner-border spinner-grow-sm"></span>
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var currentPage = 1;
+    var pageSize = 10;
+    var totalRecords = 0;
+    var currentSearch = "";
+    var currentStatus = "Pending"; // Default to Pending to hide approved
+    var searchTimeout = null;
+
+    $(document).ready(async function () {
+        if (!$.fn.DataTable.isDataTable('#dataTable')) {
+            $('#dataTable').DataTable({
+                searching: true,
+                paging: false,
+                info: false,
+                order: [[0, "desc"]],
+                destroy: true
+            });
+
+            setTimeout(function () {
+                var searchInput = $('#dataTable_filter input');
+                if (searchInput.length) {
+                    searchInput.off('input search keyup');
+                    searchInput.on('input', function () {
+                        var searchValue = $(this).val();
+                        clearTimeout(searchTimeout);
+                        searchTimeout = setTimeout(async () => {
+                            if (currentSearch !== searchValue) {
+                                currentSearch = searchValue;
+                                currentPage = 1;
+                                await getData();
+                            }
+                        }, 500);
+                    });
+                }
+            }, 100);
+        }
+
+        // Load Province / Region filter data
+        await getProvinceData();
+
+        // Initial Data Fetch
+        await getData();
+        displayMainBody();
+
+        $('#modalAction').on('change', function () {
+            if ($(this).val() === 'Rejected') {
+                $('#rejectionReasonGroup').show();
+            } else {
+                $('#rejectionReasonGroup').hide();
+            }
+        });
+    });
+
+    // ========== Location Filter Loaders ==========
+    async function getProvinceData() {
+        var provinceCookie = getCookie("province");
+        var userRole = getCookie("userRole") || "";
+        $("#provinceSpinner").removeClass('d-none');
+
+        if (provinceCookie == null || provinceCookie == "null" || provinceCookie == "" || userRole === "Admin") {
+            // Admin / HQ: Load all provinces
+            await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+                if (response != null && response.results != null) {
+                    $('#provinceId').empty().append($('<option>', { value: '', text: '-- All Provinces --' }));
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#provinceId').append($('<option>', {
+                            value: dataList.location ? dataList.location.trim() : (dataList.name ? dataList.name.trim() : ''),
+                            text: dataList.name ? dataList.name.trim() : (dataList.location ? dataList.location.trim() : ''),
+                        }));
+                    }
+                }
+            });
+        } else {
+            // RA / PMC / MA: Load their assigned province
+            await makeGetRequest(baseUrl + `getProvincesByCode?provinceCode=${provinceCookie}`).then(async response => {
+                if (response != null && response.results != null) {
+                    $('#provinceId').empty();
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#provinceId').append($('<option>', {
+                            value: dataList.location ? dataList.location.trim() : (dataList.name ? dataList.name.trim() : ''),
+                            text: dataList.name ? dataList.name.trim() : (dataList.location ? dataList.location.trim() : ''),
+                        }));
+                    }
+                    $('#provinceId').val(provinceCookie).prop('disabled', true);
+                    await provinceChangeListener();
+                }
+            });
+        }
+        $("#provinceSpinner").addClass('d-none');
+    }
+
+    async function provinceChangeListener() {
+        var provinceValue = $('#provinceId').val();
+        var userRole = getCookie("userRole") || "";
+        var districtCookie = getCookie("district");
+
+        $('#districtId').empty().append($('<option>', { value: '', text: '-- All Districts --' }));
+        $('#sateliteId').empty().append($('<option>', { value: '', text: '-- All Satellites --' }));
+
+        if (!provinceValue) {
+            currentPage = 1;
+            await getData();
+            return;
+        }
+
+        $("#districtSpinner").removeClass('d-none');
+
+        // قفل الـ District فقط وحصرياً لو كان دور المستخدم MA
+        if (userRole === "MA" && districtCookie && districtCookie !== "null" && districtCookie !== "") {
+            await makeGetRequest(baseUrl + `getDistrictsByName?provinceCode=${provinceValue}&district=${districtCookie}`).then(async response => {
+                if (response != null && response.results != null) {
+                    $('#districtId').empty();
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#districtId').append($('<option>', {
+                            value: dataList.location ? dataList.location.trim() : (dataList.name ? dataList.name.trim() : ''),
+                            text: dataList.name ? dataList.name.trim() : (dataList.location ? dataList.location.trim() : ''),
+                        }));
+                    }
+                    $('#districtId').val(districtCookie).prop('disabled', true);
+                    await districtChangeListener();
+                }
+            });
+        } else {
+            // للأدوار RA و PMC و Admin: تحميل كل مناطق المحافظة وترك الـ District مفتوح
+            await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+                if (response != null && response.results != null) {
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#districtId').append($('<option>', {
+                            value: dataList.location ? dataList.location.trim() : (dataList.name ? dataList.name.trim() : ''),
+                            text: dataList.name ? dataList.name.trim() : (dataList.location ? dataList.location.trim() : ''),
+                        }));
+                    }
+                    $('#districtId').prop('disabled', false);
+                }
+            });
+        }
+        $("#districtSpinner").addClass('d-none');
+        currentPage = 1;
+        await getData();
+    }
+
+    async function districtChangeListener() {
+        var districtValue = $('#districtId').val();
+        $('#sateliteId').empty().append($('<option>', { value: '', text: '-- All Satellites --' }));
+
+        if (districtValue) {
+            $("#sateliteSpinner").removeClass('d-none');
+            await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+                if (response != null && response.results != null) {
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#sateliteId').append($('<option>', {
+                            value: dataList.location ? dataList.location.trim() : (dataList.name ? dataList.name.trim() : ''),
+                            text: dataList.name ? dataList.name.trim() : (dataList.location ? dataList.location.trim() : ''),
+                        }));
+                    }
+                    $('#sateliteId').prop('disabled', false);
+                }
+            });
+            $("#sateliteSpinner").addClass('d-none');
+        }
+
+        currentPage = 1;
+        await getData();
+    }
+
+    async function sateliteChangeListener() {
+        currentPage = 1;
+        await getData();
+    }
+
+    async function statusFilterChanged() {
+        currentStatus = document.getElementById("statusFilterSelect").value;
+        currentPage = 1;
+        await getData();
+    }
+
+    // ========== Data Fetcher ==========
+    async function getData() {
+        var scrollPosition = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
+
+        $('#dataTable').addClass('loading');
+        $("#tableSpinner").removeClass('d-none');
+
+        var table = $('#dataTable').DataTable();
+        var userRole = getCookie("userRole") || "";
+
+        var selectedProvince = $('#provinceId').val();
+        if (!selectedProvince) {
+            var cookieProv = getCookie("province");
+            selectedProvince = (cookieProv && cookieProv !== "null") ? cookieProv : "";
+        }
+
+        var selectedDistrict = $('#districtId').val();
+        if (!selectedDistrict && userRole === "MA") {
+            var cookieDist = getCookie("district");
+            selectedDistrict = (cookieDist && cookieDist !== "null") ? cookieDist : "";
+        }
+
+        var selectedSatellite = $('#sateliteId').val() || "";
+
+        const requestBody = {
+            pageNumber: currentPage,
+            pageSize: pageSize,
+            searchTerm: currentSearch,
+            status: currentStatus,
+            userId: parseInt(getCookie("userId")) || 0,
+            district: selectedDistrict || "",
+            province: selectedProvince || "",
+            satellite: selectedSatellite || ""
+        };
+
+        await makePostRequest(requestBody, baseUrl + "getRetractRequests").then(response => {
+            if (response != null && response.results != null) {
+                totalRecords = response.totalCount ?? 0;
+
+                table.clear();
+
+                response.results.forEach((item) => {
+                    var prov = item.province || item.Province || '';
+                    var dist = item.district || item.District || '';
+                    var sat = item.satellite || item.Satellite || '';
+
+                    var locationHtml = `
+                        <label class="small mb-0">Province: <b>${prov || '-'}</b></label><br>
+                        <label class="small mb-0">District: <b>${dist || '-'}</b></label><br>
+                        ${sat ? `<label class="small mb-0">Satellite: <b>${sat}</b></label>` : ''}
+                    `;
+
+                    table.row.add([
+                        item.id,
+                        item.prcnId,
+                        locationHtml,
+                        item.prcnStatus ?? '',
+                        item.reason ?? '',
+                        item.requestedByName ?? '',
+                        item.requestedAt ? item.requestedAt.replace('T', ' ').substring(0, 19) : '',
+                        highlightStatus(item.status),
+                        item.currentApprover ?? '',
+                        `<button class="btn btn-sm btn-primary"
+                            onclick="openApprovalModal(${item.id}, '${item.prcnId}', '${escapeHtml(item.reason ?? '')}')"
+                            ${item.status === 'Approved' || item.status === 'Rejected' ? 'disabled' : ''}>
+                            Review
+                        </button>`
+                    ]);
+                });
+
+                table.draw(false);
+                updatePaginationUI();
+            }
+        });
+
+        $('#dataTable').removeClass('loading');
+        $("#tableSpinner").addClass('d-none');
+
+        setTimeout(() => {
+            window.scrollTo({ top: scrollPosition, behavior: 'instant' });
+        }, 50);
+    }
+
+    // ========== Pagination ==========
+    function updatePaginationUI() {
+        var totalPages = Math.ceil(totalRecords / pageSize);
+        if (totalPages === 0) totalPages = 1;
+        $('#pageNumberText').text(`Page ${currentPage} of ${totalPages}`);
+        $('#btnPrev').prop('disabled', currentPage <= 1);
+        $('#btnNext').prop('disabled', currentPage >= totalPages);
+    }
+
+    async function nextPage() {
+        var totalPages = Math.ceil(totalRecords / pageSize);
+        if (currentPage >= totalPages) return;
+        currentPage++;
+        await getData();
+    }
+
+    async function previousPage() {
+        if (currentPage <= 1) return;
+        currentPage--;
+        await getData();
+    }
+
+    // ========== Modal ==========
+    function openApprovalModal(id, prcnId, reason) {
+        $('#selectedRequestId').val(id);
+        $('#modalPrcnId').val(prcnId);
+        $('#modalReason').val(reason);
+        $('#modalAction').val('Approved');
+        $('#rejectionReasonGroup').hide();
+        $('#modalRejectionReason').val('');
+        $('#approvalModal').modal('show');
+    }
+
+    async function submitApproval() {
+        const reason = $('#modalRejectionReason').val();
+        const action = $('#modalAction').val();
+
+        if (action === 'Rejected' && !reason.trim()) {
+            alertify.error('Rejection reason is required');
+            return;
+        }
+
+        $("#btnSpinner").removeClass('d-none');
+        const formData = {
+            id: $('#selectedRequestId').val(),
+            action: $('#modalAction').val(),
+            rejectionReason: $('#modalRejectionReason').val(),
+            approverId: parseInt(getCookie("userId")) || 0
+        };
+
+        await makePostRequest(formData, baseUrl + "approveRetractRequest").then(response => {
+            if (response.error) {
+                alertify.error('Failed - ' + response.errorMessage);
+            } else {
+                alertify.success("Request Updated Successfully");
+                getData();
+            }
+        });
+
+        $("#btnSpinner").addClass('d-none');
+        $('#approvalModal').modal('hide');
+    }
+
+    // ========== Helpers ==========
+    function highlightStatus(val) {
+        if (val == 'Pending') return `<span class="badge badge-warning text-dark font-weight-bold">${val}</span>`;
+        if (val == 'Approved') return `<span class="badge badge-success">${val}</span>`;
+        if (val == 'Rejected') return `<span class="badge badge-danger">${val}</span>`;
+        return `<span class="badge badge-info">${val}</span>`;
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/'/g, "\\'")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+</script>
