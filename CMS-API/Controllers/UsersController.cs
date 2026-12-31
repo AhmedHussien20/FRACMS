@@ -7,13 +7,13 @@ using Infrustructure_Layer.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace CMS_API.Controllers
 {
-    [AllowAnonymous]
     public class UsersController : BaseController
     {
         private readonly IDataService _db;
@@ -21,11 +21,15 @@ namespace CMS_API.Controllers
         public ResponseModel response;
         public JsonResponse _response = new JsonResponse();
         public Encryption _encryption = new Encryption();
+        private readonly IAuthService _authService;
+        private readonly ILogger<UsersController> _logger;
 
-        public UsersController(IDataService db, IConfiguration _config)
+        public UsersController(IDataService db, IConfiguration _config, IAuthService authService, ILogger<UsersController> logger)
         {
             _db = db;
             this._config = _config;
+            _authService = authService;
+            _logger = logger;
         }
 
         //create
@@ -102,6 +106,7 @@ namespace CMS_API.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpPost]
         [Route("deviceLogin")]
         public async Task<ActionResult<UsersModel>> UsersDeviceLogin([FromBody] UsersModel model)
@@ -117,6 +122,7 @@ namespace CMS_API.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpPost]
         [Route("deviceRegistrationLogin")]
         public async Task<ActionResult<UsersModel>> UsersDeviceRegistrationLogin([FromBody] UsersModel model)
@@ -142,6 +148,7 @@ namespace CMS_API.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpPost]
         [Route("portalLogin")]
         public async Task<ActionResult<UsersModel>> UsersPortalLogin([FromBody] UsersModel model)
@@ -151,12 +158,28 @@ namespace CMS_API.Controllers
                 var output = await _db.UsersPortalLogin(model);
                 if (output != null)
                 {
-                    response = new ResponseModel
+                    var loginResponse = new LoginResponseModel
                     {
                         error = false,
                         results = output
                     };
-                    return Ok(response);
+
+                    // JWT tokens. The login itself does not depend on them (no endpoint requires a token yet),
+                    // so a failure here is logged and the user still signs in.
+                    try
+                    {
+                        var tokens = await _authService.IssueTokensAsync(output);
+                        loginResponse.token = tokens.Token;
+                        loginResponse.tokenExpiry = tokens.TokenExpiry;
+                        loginResponse.refreshToken = tokens.RefreshToken;
+                        loginResponse.refreshTokenExpiry = tokens.RefreshTokenExpiry;
+                    }
+                    catch (Exception tokenError)
+                    {
+                        _logger.LogError(tokenError, "Could not issue JWT tokens for user {UserId}", output.Id);
+                    }
+
+                    return Ok(loginResponse);
                 }
                 else
                 {

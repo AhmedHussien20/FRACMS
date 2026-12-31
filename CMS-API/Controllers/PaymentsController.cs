@@ -597,7 +597,7 @@ namespace CMS_API.Controllers
         }
 
 
-        [Authorize]
+        [Authorize(Policy = AuthPolicies.BankCallback)]
         [HttpPost("callback")]
         [ApiExplorerSettings(GroupName = "special")]
 

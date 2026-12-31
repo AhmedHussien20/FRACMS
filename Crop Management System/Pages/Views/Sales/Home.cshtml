@@ -1047,7 +1047,7 @@
         }
 
         try {
-            const response = await fetch(baseUrl + 'getAllGINExcel', {
+            const response = await authFetch(baseUrl + 'getAllGINExcel', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

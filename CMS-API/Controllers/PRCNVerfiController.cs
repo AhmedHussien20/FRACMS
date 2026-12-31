@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CMS_API.Controllers
 {
-    [AllowAnonymous]
     public class PRCNVerfiController : Controller
     {
         private readonly IDataService _db;

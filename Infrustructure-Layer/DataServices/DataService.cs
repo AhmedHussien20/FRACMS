@@ -825,6 +825,45 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        //RefreshTokens (JWT)
+        public async Task RefreshTokensCreate(int userId, string tokenHash, DateTime expiresAtUtc)
+        {
+            await _db.SaveDataAsync(_sp.RefreshTokensCreate,
+                                    new
+                                    {
+                                        UserId = userId,
+                                        TokenHash = tokenHash,
+                                        ExpiresAtUtc = expiresAtUtc
+                                    },
+                                    connectionStringName,
+                                    true);
+        }
+
+        public async Task<UsersModel> RefreshTokensRotate(string oldTokenHash, string newTokenHash, DateTime newExpiresAtUtc)
+        {
+            var output = await _db.LoadDataAsync<UsersModel, dynamic>(_sp.RefreshTokensRotate,
+                                                 new
+                                                 {
+                                                     OldTokenHash = oldTokenHash,
+                                                     NewTokenHash = newTokenHash,
+                                                     NewExpiresAtUtc = newExpiresAtUtc
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+            return output.FirstOrDefault();
+        }
+
+        public async Task RefreshTokensRevoke(string tokenHash)
+        {
+            await _db.SaveDataAsync(_sp.RefreshTokensRevoke,
+                                    new
+                                    {
+                                        TokenHash = tokenHash
+                                    },
+                                    connectionStringName,
+                                    true);
+        }
+
         public async Task<int> CropCategoryCreate(CropCategoryModel model)
         {
             int output = 0;

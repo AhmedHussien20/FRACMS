@@ -17,7 +17,6 @@ using System.Threading.Tasks;
 
 namespace CMS_API.Controllers
 {
-    [AllowAnonymous]
     public class PRCNController : BaseController
     {
         private readonly IDataService _db;

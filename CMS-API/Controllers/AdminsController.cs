@@ -10,7 +10,6 @@ using System.Threading.Tasks;
 namespace CMS_API.Controllers
 {
     //Admins
-    [AllowAnonymous]
     public class AdminsController : BaseController
     {
         private readonly IDataService _db;

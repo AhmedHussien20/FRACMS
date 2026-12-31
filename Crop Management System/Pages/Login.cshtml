@@ -100,6 +100,7 @@
     async function validateLogin() {
         $("#loginBtnSpinner").removeClass('d-none');
         $("#errorMessage").fadeOut().addClass('d-none');
+        clearAuthTokens(); // a new login starts a new session
 
         var formData = $('#formData').serializeArray().reduce(function (obj, item) {
             obj[item.name] = item.value;
@@ -130,6 +131,9 @@
                 setCookie("userRole", userRole, 10);
                 setCookie("district", district, 10);
                 setCookie("province", province, 10);
+
+                // JWT tokens for the API calls (see the JWT auth part of site.js)
+                saveAuthTokens(response);
                 console.log(district);
                 console.log(province);
                 if (passwordStatus) {

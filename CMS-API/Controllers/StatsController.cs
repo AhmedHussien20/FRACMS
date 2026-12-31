@@ -10,7 +10,6 @@ using static Domain_Layer.Models.StatsModel;
 
 namespace CMS_API.Controllers
 {
-    [AllowAnonymous]
     public class StatsController : BaseController
     {
         private readonly IDataService _db;

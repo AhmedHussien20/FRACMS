@@ -13,7 +13,6 @@ using System.Threading.Tasks;
 namespace CMS_API.Controllers
 {
     //Farmer
-    [AllowAnonymous]
     public class FarmerController : BaseController
     {
         private readonly IDataService _db;

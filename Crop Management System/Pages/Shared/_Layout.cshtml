@@ -251,9 +251,10 @@
 </html>
 
 <script>
-    function logOut() {
+    async function logOut() {
         var confirmText = "Are you sure you want to log out?";
         if (confirm(confirmText)) {
+            await logoutAuthSession();
             deleteAllCookies();
             location.href = "/Login";
         }

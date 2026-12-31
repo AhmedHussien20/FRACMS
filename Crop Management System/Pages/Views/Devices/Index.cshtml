@@ -477,11 +477,13 @@
 
     try {
 
-        const response = await $.ajax({
-            url: baseUrl + 'getStaffByLocation',
-            type: 'POST',
-            contentType: 'application/json',
-            data: JSON.stringify(requestBody)
+        const response = await authFetch(baseUrl + 'getStaffByLocation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody)
+        }).then(res => {
+            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+            return res.json();
         });
 
         if (response != null && response.results != null) {

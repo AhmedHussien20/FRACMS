@@ -75,7 +75,14 @@ namespace CMS_API
                 };
             });
 
-            services.AddAuthorization();
+            services.AddAuthorization(options =>
+            {
+                // Portal tokens and the bank's token are signed with the same key, so the bank callback
+                // must accept only the bank's token (issued by api/auth/login), never a portal user's.
+                options.AddPolicy(AuthPolicies.BankCallback, policy => policy.RequireAssertion(context =>
+                    context.User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value == Configuration["BankCallback:Username"]
+                    && !context.User.HasClaim(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)));
+            });
 
             // Swagger configuration
             services.AddSwaggerGen(swagger =>
@@ -139,6 +146,8 @@ namespace CMS_API
 
             // Dependency injection
             services.AddTransient<IDataService, DataService>();
+            services.AddSingleton<IJwtService, CMS_API.Services.JwtService>();
+            services.AddScoped<IAuthService, CMS_API.Services.AuthService>();
             services.AddTransient<IDataAccess, DataAccess>();
             services.AddHttpClient<IPaymentService, PaymentService>()
                 .ConfigurePrimaryHttpMessageHandler(() =>

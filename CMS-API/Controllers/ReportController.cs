@@ -9,7 +9,6 @@ using QuestPDF.Fluent;
 
 namespace CMS_API.Controllers
 {
-    [AllowAnonymous]
     public class ReportController : Controller
     {
         private readonly IDataService _db;

@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 
 namespace CMS_API.Controllers
 {
-    [AllowAnonymous]
     public class TransportationController : BaseController
     {
         private readonly IDataService _db;

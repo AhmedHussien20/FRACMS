@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 
 namespace CMS_API.Controllers
 {
-    [AllowAnonymous]
     public class CropsController : BaseController
     {
         private readonly IDataService _db;

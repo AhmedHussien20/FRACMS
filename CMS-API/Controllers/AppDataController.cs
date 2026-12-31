@@ -14,7 +14,6 @@ using System.Web;
 
 namespace CMS_API.Controllers
 {
-    [AllowAnonymous]
     public class AppDataController : BaseController
     {
         private readonly IDataService _db;

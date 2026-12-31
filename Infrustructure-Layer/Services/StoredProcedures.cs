@@ -91,6 +91,11 @@ namespace Infrustructure_Layer.Services
         public string UsersDeviceRegistrationLogin = baseValue + "UsersDeviceRegistrationLogin";
         public string UsersPortalLogin = baseValue + "UsersPortalLogin";
 
+        //RefreshTokens (JWT)
+        public string RefreshTokensCreate = baseValue + "RefreshTokensCreate";
+        public string RefreshTokensRotate = baseValue + "RefreshTokensRotate";
+        public string RefreshTokensRevoke = baseValue + "RefreshTokensRevoke";
+
         //CropCategory
         public string CropCategoryCreate = baseValue + "CropCategoryCreate";
         public string CropCategoryUpdate = baseValue + "CropCategoryUpdate";

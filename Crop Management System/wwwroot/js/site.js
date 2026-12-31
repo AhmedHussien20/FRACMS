@@ -243,6 +243,138 @@ function getSelectValue(id, value) {
     }
 }
 
+// ===================== JWT auth =====================
+// Same flow as the MedicalCenter front end: the portal login saves an access token and a refresh token;
+// every API call sends "Authorization: Bearer {token}"; an expired token is refreshed first, and a 401 is
+// refreshed once and the call sent again. When the session cannot be refreshed the user goes back to /Login.
+
+var AuthStorageKeys = {
+    AUTH_TOKEN: 'authToken',
+    AUTH_TOKEN_EXPIRY: 'authTokenExpiry',
+    REFRESH_TOKEN: 'refreshToken',
+    REFRESH_TOKEN_EXPIRY: 'refreshTokenExpiry'
+};
+
+// Saves the tokens of a login or refresh response ({ token, tokenExpiry, refreshToken, refreshTokenExpiry }).
+function saveAuthTokens(tokens) {
+    if (!tokens || !tokens.token) return;
+    localStorage.setItem(AuthStorageKeys.AUTH_TOKEN, tokens.token);
+    localStorage.setItem(AuthStorageKeys.AUTH_TOKEN_EXPIRY, tokens.tokenExpiry || '');
+    localStorage.setItem(AuthStorageKeys.REFRESH_TOKEN, tokens.refreshToken || '');
+    localStorage.setItem(AuthStorageKeys.REFRESH_TOKEN_EXPIRY, tokens.refreshTokenExpiry || '');
+}
+
+function clearAuthTokens() {
+    Object.keys(AuthStorageKeys).forEach(function (k) { localStorage.removeItem(AuthStorageKeys[k]); });
+}
+
+function getAuthToken() {
+    return localStorage.getItem(AuthStorageKeys.AUTH_TOKEN);
+}
+
+// True when the date (ISO text from the API, in UTC) is missing or less than 30 seconds away.
+function isAuthDateExpired(isoDate) {
+    if (!isoDate) return true;
+    var text = /Z$|[+-]\d\d:\d\d$/.test(isoDate) ? isoDate : isoDate + 'Z';
+    var time = new Date(text).getTime();
+    return isNaN(time) || time - 30000 <= Date.now();
+}
+
+function hasValidRefreshToken() {
+    return !!localStorage.getItem(AuthStorageKeys.REFRESH_TOKEN)
+        && !isAuthDateExpired(localStorage.getItem(AuthStorageKeys.REFRESH_TOKEN_EXPIRY));
+}
+
+// One refresh at a time: calls made while a refresh is running wait for it.
+var authRefreshInProgress = null;
+
+function refreshAuthTokens() {
+    if (!authRefreshInProgress) {
+        authRefreshInProgress = fetch(baseUrl + 'api/auth/refresh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ refreshToken: localStorage.getItem(AuthStorageKeys.REFRESH_TOKEN) })
+        })
+            .then(function (response) {
+                if (response.ok) return response.json();
+                if (response.status === 401) clearAuthTokens(); // the session has ended
+                return null;
+            })
+            .then(function (tokens) {
+                if (tokens && tokens.token) {
+                    saveAuthTokens(tokens);
+                    return tokens.token;
+                }
+                return null;
+            })
+            .catch(function (error) {
+                console.error('ERROR on refreshAuthTokens: ' + error);
+                return null;
+            })
+            .finally(function () { authRefreshInProgress = null; });
+    }
+    return authRefreshInProgress;
+}
+
+// The access token to send now: refreshed first when it has expired.
+async function getValidAuthToken() {
+    var token = getAuthToken();
+    if (token && isAuthDateExpired(localStorage.getItem(AuthStorageKeys.AUTH_TOKEN_EXPIRY)) && hasValidRefreshToken()) {
+        token = await refreshAuthTokens();
+    }
+    return token;
+}
+
+// Clears the session and goes back to the login page.
+function endAuthSession() {
+    clearAuthTokens();
+    deleteAllCookies();
+    location.href = "/Login";
+}
+
+// fetch() with the access token. Use it for every call to the API.
+async function authFetch(url, options) {
+    options = options || {};
+
+    var send = function (accessToken) {
+        var headers = new Headers(options.headers || {});
+        if (accessToken) headers.set('Authorization', 'Bearer ' + accessToken);
+        return fetch(url, Object.assign({}, options, { headers: headers }));
+    };
+
+    var token = await getValidAuthToken();
+    var response = await send(token);
+
+    if (response.status === 401) {
+        var newToken = hasValidRefreshToken() ? await refreshAuthTokens() : null;
+        if (!newToken) {
+            endAuthSession();
+            return response;
+        }
+        response = await send(newToken);
+        if (response.status === 401) endAuthSession();
+    }
+    return response;
+}
+
+// Ends the refresh token on the API (best effort), then clears the session.
+async function logoutAuthSession() {
+    var refreshToken = localStorage.getItem(AuthStorageKeys.REFRESH_TOKEN);
+    if (refreshToken) {
+        try {
+            await fetch(baseUrl + 'api/auth/logout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refreshToken: refreshToken })
+            });
+        } catch (error) {
+            console.error('ERROR on logoutAuthSession: ' + error);
+        }
+    }
+    clearAuthTokens();
+}
+// =================== end JWT auth ===================
+
 //make get requests
 async function makeGetRequest(url) {
     var headers = new Headers();
@@ -256,7 +388,7 @@ async function makeGetRequest(url) {
         redirect: 'follow'
     };
 
-    return await fetch(url, requestOptions)
+    return await authFetch(url, requestOptions)
         .then(response => response.json())
         .then(result => {
             return result;
@@ -277,7 +409,7 @@ async function makePostRequest(body, url) {
         redirect: 'follow'
     };
 
-    return await fetch(url, requestOptions)
+    return await authFetch(url, requestOptions)
         .then(response => response.json())
         .then(result => { return result; })
         .catch(error => console.error(`ERROR on PostRequest \nURL: ${url} \nMessage: ${error}`));
@@ -292,7 +424,7 @@ async function makePostFormRequest(body, url) {
         body: body
     };
 
-    return await fetch(url, requestOptions)
+    return await authFetch(url, requestOptions)
         .then(response => response.json())
         .then(result => { return result; })
         .catch(error => console.error(`ERROR on makePostFormRequest \nURL: ${url} \nMessage: ${error}`));

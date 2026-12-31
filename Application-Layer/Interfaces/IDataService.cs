@@ -61,6 +61,12 @@ namespace Application_Layer.Interfaces
         Task<UsersModel> UsersGet(int Id);
         Task<UsersModel> UsersGetByEmail(string email);
         Task<List<UsersModel>> UsersGetAll();
+
+        //RefreshTokens (JWT)
+        Task RefreshTokensCreate(int userId, string tokenHash, DateTime expiresAtUtc);
+        /// <summary>Swaps a valid refresh token for a new one. Returns the user, or null when the old token is not valid.</summary>
+        Task<UsersModel> RefreshTokensRotate(string oldTokenHash, string newTokenHash, DateTime newExpiresAtUtc);
+        Task RefreshTokensRevoke(string tokenHash);
         Task<bool> ActivateAccount(string securityKey);
 
 
