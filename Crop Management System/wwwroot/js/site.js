@@ -325,11 +325,28 @@ async function getValidAuthToken() {
     return token;
 }
 
-// Clears the session and goes back to the login page.
+// Clears the session and goes back to the login page, which returns to this page after the login.
 function endAuthSession() {
     clearAuthTokens();
     deleteAllCookies();
-    location.href = "/Login";
+    location.href = "/Login?returnUrl=" + encodeURIComponent(location.pathname + location.search);
+}
+
+// Page guard (like MedicalCenter's AuthGuard): a page opens only with a live session.
+// The access token is refreshed first when it has expired; with no way to refresh, the user goes to /Login.
+async function ensureAuthSession() {
+    var token = getAuthToken();
+    if (token && !isAuthDateExpired(localStorage.getItem(AuthStorageKeys.AUTH_TOKEN_EXPIRY))) return true;
+    if (hasValidRefreshToken() && await refreshAuthTokens()) return true;
+    endAuthSession();
+    return false;
+}
+
+// The page to open after the login: the "returnUrl" of the login page when it is a page of this site.
+function getLoginReturnUrl(defaultUrl) {
+    var returnUrl = new URLSearchParams(location.search).get('returnUrl');
+    var isLocalPage = returnUrl && returnUrl.charAt(0) === '/' && returnUrl.charAt(1) !== '/' && returnUrl.charAt(1) !== '\\';
+    return isLocalPage && !/^\/Login/i.test(returnUrl) ? returnUrl : defaultUrl;
 }
 
 // fetch() with the access token. Use it for every call to the API.

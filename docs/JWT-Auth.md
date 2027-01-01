@@ -48,3 +48,9 @@ If it has not been run, users can still log in, but no tokens are issued (the er
 `wwwroot/js/site.js` (JWT auth part): `makeGetRequest`, `makePostRequest` and `makePostFormRequest` send the
 token through `authFetch`. For a new direct call to the API use `authFetch(url, options)` instead of `fetch`.
 Tokens are kept in localStorage: `authToken`, `authTokenExpiry`, `refreshToken`, `refreshTokenExpiry`.
+
+Page guard (like MedicalCenter's `AuthGuard`): every page that uses `_Layout.cshtml` calls `ensureAuthSession()`
+when it loads. With a valid access token the page opens; with an expired one it is refreshed first; with no way
+to refresh, the user goes to `/Login?returnUrl=<page>` and returns to that page after the login.
+Login, password reset and Authorisation have their own layout, so they stay open.
+Users who are logged in when this is deployed have no token yet, so they log in once more.

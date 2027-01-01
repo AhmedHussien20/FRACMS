@@ -313,7 +313,11 @@
             $('#UserName').html(userName + ` - (${userRole})`);
         } else {
             location.href = "/Login?error=true";
+            return;
         }
+
+        // Page guard: the page needs a live JWT session (refreshed here when the access token has expired).
+        if (!(await ensureAuthSession())) return;
 
         if (userId && userId !== "null" && userId !== "") {
             await loadNotifications();

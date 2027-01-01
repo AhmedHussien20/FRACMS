@@ -140,7 +140,7 @@
                     //reset password
                     location.href = "/Views/Account/passwordReset";
                 } else {
-                    location.href = "/Index";
+                    location.href = getLoginReturnUrl("/Index");
                 }
             }
         });
